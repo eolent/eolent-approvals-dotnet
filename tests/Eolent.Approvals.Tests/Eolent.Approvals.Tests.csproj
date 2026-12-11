@@ -8,6 +8,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
     <PackageReference Include="Eolent.Kernel.Testing" />
+    <PackageReference Include="Eolent.Architecture" GeneratePathProperty="true" />
     <PackageReference Include="Eolent.Kernel.Testing.Data.PostgreSql" />
     <PackageReference Include="Eolent.Kernel.Testing.Data.SqlServer" />
     <!-- The modules Approvals depends on, from the kernel packages: the tests host them as an application does. -->

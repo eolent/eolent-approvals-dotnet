@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -15,12 +16,15 @@ namespace Eolent.Approvals.Contracts;
 public sealed record ApprovalSubject(string Module, string EntityType, string EntityId, string Title, string? Link = null);
 
 /// <summary>How the approvers of a step decide.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ApproverRule>))]
 public enum ApproverRule
 {
     /// <summary>The first decision of one approver settles the step.</summary>
+    [JsonStringEnumMemberName("any")]
     Any,
 
     /// <summary>Every approver must approve; one rejection rejects.</summary>
+    [JsonStringEnumMemberName("all")]
     All,
 }
 
@@ -70,21 +74,27 @@ public sealed record ApprovalStepDefinition(
 public sealed record ApprovalFlow(string Name, int Version, IReadOnlyList<ApprovalStepDefinition> Steps);
 
 /// <summary>Where a request is.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ApprovalState>))]
 public enum ApprovalState
 {
     /// <summary>Waiting for a decision.</summary>
+    [JsonStringEnumMemberName("pending")]
     Pending,
 
     /// <summary>Approved: the last step was approved, or every step was skipped.</summary>
+    [JsonStringEnumMemberName("approved")]
     Approved,
 
     /// <summary>Rejected at a step.</summary>
+    [JsonStringEnumMemberName("rejected")]
     Rejected,
 
     /// <summary>The requester took it back.</summary>
+    [JsonStringEnumMemberName("withdrawn")]
     Withdrawn,
 
     /// <summary>The owning module ended it (for example, the record was deleted).</summary>
+    [JsonStringEnumMemberName("cancelled")]
     Cancelled,
 }
 
