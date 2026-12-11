@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.Approvals.Api</RootNamespace>
+    <Description>The Approvals module: its manifest, its registration and its operations.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Eolent.Kernel.AspNetCore" />
+    <PackageReference Include="Eolent.Kernel" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="module.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eolent.Approvals.Application\Eolent.Approvals.Application.csproj" />
+    <ProjectReference Include="..\Eolent.Approvals.Contracts\Eolent.Approvals.Contracts.csproj" />
+    <ProjectReference Include="..\Eolent.Approvals.Infrastructure\Eolent.Approvals.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

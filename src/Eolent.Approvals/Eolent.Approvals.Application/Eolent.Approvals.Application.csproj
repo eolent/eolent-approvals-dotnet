@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.Approvals.Application</RootNamespace>
+    <Description>Use cases of the Approvals module.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Eolent.Kernel" />
+    <PackageReference Include="Eolent.Kernel.Validation" />
+    <ProjectReference Include="..\Eolent.Approvals.Contracts\Eolent.Approvals.Contracts.csproj" />
+    <ProjectReference Include="..\Eolent.Approvals.Domain\Eolent.Approvals.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

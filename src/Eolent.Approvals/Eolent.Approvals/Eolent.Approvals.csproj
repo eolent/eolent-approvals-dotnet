@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.Approvals</RootNamespace>
+    <Description>The Eolent Approvals module: install this package and add ApprovalsModule.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eolent.Approvals.Api\Eolent.Approvals.Api.csproj" />
+    <ProjectReference Include="..\Eolent.Approvals.Application\Eolent.Approvals.Application.csproj" />
+    <ProjectReference Include="..\Eolent.Approvals.Contracts\Eolent.Approvals.Contracts.csproj" />
+    <ProjectReference Include="..\Eolent.Approvals.Domain\Eolent.Approvals.Domain.csproj" />
+    <ProjectReference Include="..\Eolent.Approvals.Infrastructure\Eolent.Approvals.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

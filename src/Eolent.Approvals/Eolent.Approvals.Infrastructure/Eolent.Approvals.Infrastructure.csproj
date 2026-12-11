@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.Approvals.Infrastructure</RootNamespace>
+    <Description>The Approvals module's store over EF Core: its tables.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Eolent.Kernel.Data" />
+    <ProjectReference Include="..\Eolent.Approvals.Application\Eolent.Approvals.Application.csproj" />
+    <ProjectReference Include="..\Eolent.Approvals.Contracts\Eolent.Approvals.Contracts.csproj" />
+    <ProjectReference Include="..\Eolent.Approvals.Domain\Eolent.Approvals.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

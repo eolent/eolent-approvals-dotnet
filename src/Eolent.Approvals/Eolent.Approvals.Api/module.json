@@ -1,0 +1,73 @@
+{
+  "manifestVersion": "0.2",
+  "name": "approvals",
+  "version": "0.2.0-alpha.8",
+  "displayName": "Approvals",
+  "description": "The Approvals module: say here what it is for.",
+  "permissions": [
+    {
+      "name": "Approvals.ApprovalRequests",
+      "displayName": "ApprovalRequests"
+    },
+    {
+      "name": "Approvals.ApprovalRequests.Read",
+      "displayName": "Read ApprovalRequests",
+      "parent": "Approvals.ApprovalRequests"
+    },
+    {
+      "name": "Approvals.ApprovalRequests.Create",
+      "displayName": "Create ApprovalRequests",
+      "parent": "Approvals.ApprovalRequests"
+    },
+    {
+      "name": "Approvals.ApprovalRequests.Update",
+      "displayName": "Change ApprovalRequests",
+      "parent": "Approvals.ApprovalRequests"
+    }
+  ],
+  "entities": [
+    {
+      "name": "ApprovalRequest",
+      "tenancy": "tenantScoped",
+      "auditing": true
+    }
+  ],
+  "operations": [
+    {
+      "operationId": "approvalsApprovalRequestsList",
+      "method": "GET",
+      "path": "/api/v1/approvalrequests",
+      "description": "The ApprovalRequests of the current tenant.",
+      "permission": "Approvals.ApprovalRequests.Read",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalRequest"
+    },
+    {
+      "operationId": "approvalsApprovalRequestsCreate",
+      "method": "POST",
+      "path": "/api/v1/approvalrequests",
+      "description": "Create a ApprovalRequest.",
+      "permission": "Approvals.ApprovalRequests.Create",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalRequest"
+    },
+    {
+      "operationId": "approvalsApprovalRequestsGet",
+      "method": "GET",
+      "path": "/api/v1/approvalrequests/{approvalrequestId}",
+      "description": "One ApprovalRequest of the current tenant.",
+      "permission": "Approvals.ApprovalRequests.Read",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalRequest"
+    },
+    {
+      "operationId": "approvalsApprovalRequestsUpdate",
+      "method": "PATCH",
+      "path": "/api/v1/approvalrequests/{approvalrequestId}",
+      "description": "Change a ApprovalRequest (JSON Merge Patch).",
+      "permission": "Approvals.ApprovalRequests.Update",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalRequest"
+    }
+  ]
+}
