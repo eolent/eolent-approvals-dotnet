@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Eolent.Samples.PurchaseRequests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Eolent.Audit" />
+    <PackageReference Include="Eolent.Identity" />
+    <PackageReference Include="Eolent.Jobs" />
+    <PackageReference Include="Eolent.Mail" />
+    <PackageReference Include="Eolent.Settings" />
+    <PackageReference Include="Eolent.Kernel.AspNetCore" />
+    <PackageReference Include="Eolent.Kernel.Data" />
+    <PackageReference Include="Eolent.Kernel.Data.PostgreSql" />
+    <PackageReference Include="Eolent.Kernel.Http" />
+    <PackageReference Include="Eolent.Kernel.Testing" />
+    <ProjectReference Include="..\..\src\Eolent.Approvals\Eolent.Approvals\Eolent.Approvals.csproj" />
+  </ItemGroup>
+
+</Project>
