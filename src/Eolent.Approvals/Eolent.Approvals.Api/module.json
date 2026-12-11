@@ -1,28 +1,95 @@
 {
   "manifestVersion": "0.2",
   "name": "approvals",
-  "version": "0.2.0-alpha.8",
+  "version": "0.2.0-alpha.9",
   "displayName": "Approvals",
-  "description": "The Approvals module: say here what it is for.",
+  "description": "Approval flows of one or more steps for records of other modules: approvers by role or named user, deadlines in working days, reminders and escalation by e-mail, delegation and basic four-eyes.",
+  "dependencies": [
+    {
+      "name": "identity",
+      "versionRange": ">=0.2.0-alpha.1 <0.3.0"
+    },
+    {
+      "name": "settings",
+      "versionRange": ">=0.2.0-alpha.1 <0.3.0"
+    },
+    {
+      "name": "jobs",
+      "versionRange": ">=0.2.0-alpha.1 <0.3.0"
+    },
+    {
+      "name": "mail",
+      "versionRange": ">=0.2.0-alpha.1 <0.3.0",
+      "optional": true
+    }
+  ],
   "permissions": [
     {
-      "name": "Approvals.ApprovalRequests",
-      "displayName": "ApprovalRequests"
+      "name": "Approvals.Requests",
+      "displayName": "Approval requests"
     },
     {
-      "name": "Approvals.ApprovalRequests.Read",
-      "displayName": "Read ApprovalRequests",
-      "parent": "Approvals.ApprovalRequests"
+      "name": "Approvals.Requests.Submit",
+      "displayName": "Start approval requests",
+      "parent": "Approvals.Requests"
     },
     {
-      "name": "Approvals.ApprovalRequests.Create",
-      "displayName": "Create ApprovalRequests",
-      "parent": "Approvals.ApprovalRequests"
+      "name": "Approvals.Requests.Read",
+      "displayName": "Read every approval request",
+      "parent": "Approvals.Requests"
     },
     {
-      "name": "Approvals.ApprovalRequests.Update",
-      "displayName": "Change ApprovalRequests",
-      "parent": "Approvals.ApprovalRequests"
+      "name": "Approvals.Delegations",
+      "displayName": "Delegations"
+    },
+    {
+      "name": "Approvals.Delegations.Manage",
+      "displayName": "Manage the delegations of other people",
+      "parent": "Approvals.Delegations"
+    },
+    {
+      "name": "Approvals.Flows",
+      "displayName": "Flows"
+    },
+    {
+      "name": "Approvals.Flows.Read",
+      "displayName": "Read the declared flows",
+      "parent": "Approvals.Flows"
+    },
+    {
+      "name": "Approvals.Reminders",
+      "displayName": "Reminders"
+    },
+    {
+      "name": "Approvals.Reminders.Run",
+      "displayName": "Start the reminder run",
+      "parent": "Approvals.Reminders"
+    }
+  ],
+  "settings": [
+    {
+      "name": "Approvals.TimeZone",
+      "displayName": "Time zone of approvals",
+      "description": "IANA time zone name; deadlines end at midnight there and delegations count days there. Empty means UTC.",
+      "valueType": "string",
+      "default": "",
+      "scope": "tenant"
+    },
+    {
+      "name": "Approvals.AllowSelfApproval",
+      "displayName": "Flows whose requesters may decide their own request",
+      "description": "Flow names, comma-separated. Empty means four-eyes everywhere.",
+      "valueType": "string",
+      "default": "",
+      "scope": "tenant"
+    },
+    {
+      "name": "Approvals.BaseUrl",
+      "displayName": "Address of the application",
+      "description": "Put before a relative link of a record in e-mails, for example https://app.example.com. Empty means such links are left out.",
+      "valueType": "string",
+      "default": "",
+      "scope": "tenant"
     }
   ],
   "entities": [
@@ -30,44 +97,235 @@
       "name": "ApprovalRequest",
       "tenancy": "tenantScoped",
       "auditing": true
+    },
+    {
+      "name": "ApprovalStep",
+      "tenancy": "tenantScoped",
+      "auditing": false
+    },
+    {
+      "name": "ApprovalAssignment",
+      "tenancy": "tenantScoped",
+      "auditing": false
+    },
+    {
+      "name": "ApprovalDecision",
+      "tenancy": "tenantScoped",
+      "auditing": true
+    },
+    {
+      "name": "ApprovalDelegation",
+      "tenancy": "tenantScoped",
+      "auditing": true
+    }
+  ],
+  "events": [
+    {
+      "name": "approvals.request.submitted",
+      "direction": "publishes",
+      "entity": "ApprovalRequest",
+      "description": "A request started."
+    },
+    {
+      "name": "approvals.step.decided",
+      "direction": "publishes",
+      "entity": "ApprovalRequest",
+      "description": "One person approved or rejected the current step."
+    },
+    {
+      "name": "approvals.step.escalated",
+      "direction": "publishes",
+      "entity": "ApprovalRequest",
+      "description": "The deadline of a step passed and its fallback approvers were added."
+    },
+    {
+      "name": "approvals.request.approved",
+      "direction": "publishes",
+      "entity": "ApprovalRequest",
+      "description": "The last step was approved, or every step was skipped."
+    },
+    {
+      "name": "approvals.request.rejected",
+      "direction": "publishes",
+      "entity": "ApprovalRequest",
+      "description": "A step was rejected."
+    },
+    {
+      "name": "approvals.request.withdrawn",
+      "direction": "publishes",
+      "entity": "ApprovalRequest",
+      "description": "The requester took the request back."
+    },
+    {
+      "name": "approvals.request.cancelled",
+      "direction": "publishes",
+      "entity": "ApprovalRequest",
+      "description": "The module that owns the record ended the request."
+    }
+  ],
+  "jobs": [
+    {
+      "name": "Approvals.Reminders.Run",
+      "displayName": "Send reminders and escalate",
+      "schedule": {
+        "cron": "*/15 * * * *",
+        "timeZone": "UTC"
+      },
+      "tenancy": "perTenant",
+      "timeout": "PT10M",
+      "retry": {
+        "maxAttempts": 3,
+        "backoff": "PT1M"
+      },
+      "missedRuns": "runOnce",
+      "runPermission": "Approvals.Reminders.Run"
+    }
+  ],
+  "errors": [
+    {
+      "code": "Approvals.Requests.AlreadyPending",
+      "status": 409,
+      "description": "The record already has a pending request of this flow.",
+      "arguments": [
+        "requestId"
+      ]
+    },
+    {
+      "code": "Approvals.Requests.NoApprover",
+      "status": 422,
+      "description": "A step has nobody to decide it.",
+      "arguments": [
+        "step"
+      ]
+    },
+    {
+      "code": "Approvals.Requests.StepChanged",
+      "status": 409,
+      "description": "The step is no longer the current one."
+    },
+    {
+      "code": "Approvals.Requests.AlreadyDecided",
+      "status": 409,
+      "description": "The person has decided this step already."
+    },
+    {
+      "code": "Approvals.Requests.OwnRequest",
+      "status": 403,
+      "description": "Four-eyes: the requester may not decide their own request."
+    },
+    {
+      "code": "Approvals.AgentsCannotDecide",
+      "status": 403,
+      "description": "Only a person decides; an agent never does."
+    },
+    {
+      "code": "Approvals.Requests.NotPending",
+      "status": 409,
+      "description": "The request is already final."
+    },
+    {
+      "code": "Approvals.Flows.Unknown",
+      "status": 422,
+      "description": "No flow of this name is declared.",
+      "arguments": [
+        "flow"
+      ]
+    },
+    {
+      "code": "Approvals.Delegations.Invalid",
+      "status": 422,
+      "description": "The delegate is the delegator, or is not an active user."
     }
   ],
   "operations": [
     {
-      "operationId": "approvalsApprovalRequestsList",
+      "operationId": "approvalsDelegationsList",
       "method": "GET",
-      "path": "/api/v1/approvalrequests",
-      "description": "The ApprovalRequests of the current tenant.",
-      "permission": "Approvals.ApprovalRequests.Read",
+      "path": "/api/v1/approvals/delegations",
+      "description": "The delegations of the calling person that have not ended (everyone's with the manage permission).",
       "tenancy": "tenantScoped",
-      "entity": "ApprovalRequest"
+      "entity": "ApprovalDelegation"
     },
     {
-      "operationId": "approvalsApprovalRequestsCreate",
+      "operationId": "approvalsDelegationsCreate",
       "method": "POST",
-      "path": "/api/v1/approvalrequests",
-      "description": "Create a ApprovalRequest.",
-      "permission": "Approvals.ApprovalRequests.Create",
+      "path": "/api/v1/approvals/delegations",
+      "description": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission).",
       "tenancy": "tenantScoped",
-      "entity": "ApprovalRequest"
+      "entity": "ApprovalDelegation"
     },
     {
-      "operationId": "approvalsApprovalRequestsGet",
+      "operationId": "approvalsDelegationsDelete",
+      "method": "DELETE",
+      "path": "/api/v1/approvals/delegations/{delegationId}",
+      "description": "End a delegation by removing it.",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalDelegation"
+    },
+    {
+      "operationId": "approvalsFlowsList",
       "method": "GET",
-      "path": "/api/v1/approvalrequests/{approvalrequestId}",
-      "description": "One ApprovalRequest of the current tenant.",
-      "permission": "Approvals.ApprovalRequests.Read",
+      "path": "/api/v1/approvals/flows",
+      "description": "The flows the application declares, as they are now.",
+      "permission": "Approvals.Flows.Read",
       "tenancy": "tenantScoped",
       "entity": "ApprovalRequest"
     },
     {
-      "operationId": "approvalsApprovalRequestsUpdate",
-      "method": "PATCH",
-      "path": "/api/v1/approvalrequests/{approvalrequestId}",
-      "description": "Change a ApprovalRequest (JSON Merge Patch).",
-      "permission": "Approvals.ApprovalRequests.Update",
+      "operationId": "approvalsInboxList",
+      "method": "GET",
+      "path": "/api/v1/approvals/inbox",
+      "description": "My approvals: the requests that wait for the calling person, directly or as a delegate.",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalRequest"
+    },
+    {
+      "operationId": "approvalsRequestsList",
+      "method": "GET",
+      "path": "/api/v1/approvals/requests",
+      "description": "The approval requests the caller started (every request with the read permission).",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalRequest"
+    },
+    {
+      "operationId": "approvalsRequestsSubmit",
+      "method": "POST",
+      "path": "/api/v1/approvals/requests",
+      "description": "Start an approval request for a record. Answers 409 when the record already has a pending request of the flow and 422 when a step has nobody to decide.",
+      "permission": "Approvals.Requests.Submit",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalRequest"
+    },
+    {
+      "operationId": "approvalsRequestsGet",
+      "method": "GET",
+      "path": "/api/v1/approvals/requests/{requestId}",
+      "description": "One approval request, for its requester, its approvers and their delegates (everyone with the read permission).",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalRequest"
+    },
+    {
+      "operationId": "approvalsRequestsDecide",
+      "method": "POST",
+      "path": "/api/v1/approvals/requests/{requestId}/actions/decide",
+      "description": "Approve or reject the current step as the calling person. Answers 403 for an agent, for the requester (four-eyes) and for anyone who is not an approver; 409 when the step is no longer the current one.",
+      "tenancy": "tenantScoped",
+      "entity": "ApprovalRequest"
+    },
+    {
+      "operationId": "approvalsRequestsWithdraw",
+      "method": "POST",
+      "path": "/api/v1/approvals/requests/{requestId}/actions/withdraw",
+      "description": "The requester takes a pending request back. Answers 409 when it is final.",
       "tenancy": "tenantScoped",
       "entity": "ApprovalRequest"
     }
-  ]
+  ],
+  "localization": {
+    "defaultCulture": "en",
+    "resources": [
+      "i18n/en.json",
+      "i18n/cs.json"
+    ]
+  }
 }

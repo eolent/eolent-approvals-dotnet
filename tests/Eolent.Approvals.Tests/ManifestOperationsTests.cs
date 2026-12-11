@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using Eolent.Approvals.Api;
 using Eolent.Kernel.AspNetCore;
 using Eolent.Kernel.Modules;
-using Eolent.Approvals.Api;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +28,11 @@ public sealed class ManifestOperationsTests
 
     // The application the endpoints are mapped on. Minimal-API parameter inference takes a service that is not registered here for the request body, and the check then fails with a binding error:
     // register in Services what your handlers ask for (a stub is enough, nothing is called), for example services.AddSingleton<IAuditTrail>(...).
-    private static void Services(IServiceCollection services) => services.AddEolentListQueries();
+    private static void Services(IServiceCollection services)
+    {
+        services.AddEolentListQueries();
+        services.AddEolentAuthorization();
+    }
 
     [Fact]
     public void The_manifest_lists_exactly_the_operations_the_endpoints_declare()
@@ -51,7 +55,7 @@ public sealed class ManifestOperationsTests
         }
 
         var builder = WebApplication.CreateBuilder();
-        builder.Services.AddEolent(b => b.AddModule(new ApprovalsModule()));
+        builder.Services.AddEolent(b => b.AddModule(new Eolent.Audit.Api.AuditModule()).AddModule(new Eolent.Identity.Api.IdentityModule()).AddModule(new Eolent.Settings.Api.SettingsModule()).AddModule(new Eolent.Jobs.Api.JobsModule()).AddModule(new Eolent.Mail.Api.MailModule()).AddModule(new ApprovalsModule()));
         Services(builder.Services);
         using var app = builder.Build();
         app.MapEolentApprovals();
@@ -59,13 +63,14 @@ public sealed class ManifestOperationsTests
         // it as extra when this test does not know it.
         var operations = OpenApiDocument.Operations(((IEndpointRouteBuilder)app).DataSources);
 
-        var problems = ManifestOperations.Check(operations, app.Services.GetRequiredService<IModuleCatalog>());
+        // Only this module's manifest is checked: the other modules of the kernel are hosted without their endpoints here, and their own repository tests them.
+        var problems = ManifestOperations.Check(operations, app.Services.GetRequiredService<IModuleCatalog>()).Where(static p => p.Contains("\"approvals\"", StringComparison.Ordinal)).ToList();
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
 
         // The operations of the first entity are pinned by name, so that renaming or removing one is a decision made in this test; an entity added later (`eolent entity add`) declares more, which is why
         // the list is not compared for equality (the check above already compares the manifest with the declarations).
         var ids = operations.Select(static o => o.OperationId).ToHashSet(StringComparer.Ordinal);
-        var pinned = new[] { "approvalsApprovalRequestsCreate", "approvalsApprovalRequestsGet", "approvalsApprovalRequestsList", "approvalsApprovalRequestsUpdate" };
+        var pinned = new[] { "approvalsRequestsList", "approvalsRequestsSubmit", "approvalsRequestsGet", "approvalsRequestsDecide", "approvalsRequestsWithdraw", "approvalsInboxList", "approvalsDelegationsList", "approvalsDelegationsCreate", "approvalsDelegationsDelete", "approvalsFlowsList" };
         foreach (var id in pinned)
         {
             Assert.Contains(id, ids);
