@@ -85,6 +85,12 @@ public sealed class ApprovalNotifier(IMailSender mail, IPrincipalDirectory direc
         {
             foreach (var contact in await directory.GetContactsAsync(chunk, cancellationToken).ConfigureAwait(false))
             {
+                if (string.IsNullOrEmpty(contact.Email))
+                {
+                    // A person with no real address still decides in the application; nobody is mailed a made-up one.
+                    continue;
+                }
+
                 var key = string.Create(CultureInfo.InvariantCulture, $"approvals:{kind.ToString().ToLowerInvariant()}:{request.Id:N}:{stepIndex}:{number}:{contact.Id:N}");
                 await mail.QueueAsync(new MailMessage(key, [contact.Email], Trim(subject), text, html), cancellationToken).ConfigureAwait(false);
             }

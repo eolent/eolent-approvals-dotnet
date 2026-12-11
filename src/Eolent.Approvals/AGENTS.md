@@ -4,49 +4,41 @@ Guidance for AI coding agents (and humans) working on this module. Read the repo
 
 ## What the module is
 
-A module of an application on Eolent (ADR 0004 layout): a folder `src/Eolent.Approvals/` with five layer projects (Domain, Contracts, Application, Infrastructure, Api) and the package project that references them, plus `tests/Eolent.Approvals.Tests/`. Its first entity is `ApprovalRequest` (tenant-scoped, audited, versioned), with its operations under `/api/v1/approvalrequests`, declared in `ApprovalRequestEndpoints`; `module.json` is the manifest (permissions, entities, operations) and `ApprovalsModule` registers the module's services. A module created with `--external true` (what `eolent module add` does outside the eolent-dotnet repository) has the application's own prefix, `Eolent`, and lives outside the `Eolent.` namespace; one created without it belongs to the eolent-dotnet repository and has the prefix `Eolent`.
-
-Say here, in two sentences, what the module is for and who uses it. Link its PRD (`docs/prd/` in the hub) and its ERD (`docs/erd/`). **The PRD and the ERD come first; the code follows them.**
+Approval flows for records of other modules: a purchase request, a leave request, a document. The owning module registers a flow in code and asks for approval through `IApprovals`; people decide in "My approvals" or in a panel on the record. The specification is the hub's [PRD](https://github.com/eolent/eolent/blob/main/docs/prd/approvals.md) and [ERD](https://github.com/eolent/eolent/blob/main/docs/erd/approvals.md); **they come first, the code follows them**. Only a person decides, never an agent (hub ADR 0008).
 
 ## Layout
 
 | Project | Holds | May use |
 |---|---|---|
-| `Eolent.Approvals.Domain` | entities and their rules | the kernel |
-| `Eolent.Approvals.Contracts` | what other modules may use: lookups and events | nothing |
-| `Eolent.Approvals.Application` | use cases, validators, store interfaces | Domain, Contracts, the kernel |
-| `Eolent.Approvals.Infrastructure` | the EF Core model and stores | Application, Domain, Contracts |
-| `Eolent.Approvals.Api` | `module.json`, `ApprovalsModule`, endpoints | Application, Infrastructure, Contracts |
+| `Eolent.Approvals.Domain` | the tables' classes (`ApprovalRequest`, `ApprovalStep`, `ApprovalAssignment`, `ApprovalDecision`, `ApprovalDelegation`), state names, the any/all rule (`StepRules`) | the kernel |
+| `Eolent.Approvals.Contracts` | `IApprovals`, `ApprovalFlow` and its steps, the views, `IDecisionPolicy`, the event names and data | nothing |
+| `Eolent.Approvals.Application` | `ApprovalService` (submit, decide, withdraw, cancel, delegation, the reminder run), `FlowRegistry` (start-up checks, snapshots), `ApproverResolver`, `ApprovalNotifier` (e-mail), `Deadlines`, `IApprovalStore` | Domain, Contracts, Identity.Contracts, the kernel |
+| `Eolent.Approvals.Infrastructure` | `ApprovalsModel` (tables `approvals_*`), `EfApprovalStore` | Application, Domain, Contracts |
+| `Eolent.Approvals.Api` | `module.json`, `ApprovalsModule`, `MapEolentApprovals()`, `i18n/` (en, cs) | Application, Infrastructure, Contracts |
 | `Eolent.Approvals` | the package that references the layers | |
 
-Architecture tests (`tests/Eolent.Architecture.Tests`) and the banned-API analyzer fail a build that breaks these rules. Another module is used through its `Contracts` project only, and only if `module.json` lists it under `dependencies` (ADR 0009).
+## The rules that are easy to break
 
-## How to add things (do it in this order)
+1. **A request keeps a snapshot of its flow** (`ApprovalRequest.FlowSnapshot`, JSON): steps, rules, deadlines and approver names. Never read the registered flow to decide what a running request does; raise the flow's `Version` when the steps change.
+2. **One pending request per record and flow** is the unique index on `(TenantId, PendingMarker)`: the marker is `flow|module|type|id` while pending and `final:<id>` afterwards. Keep it in step with `State` (`Finish` does).
+3. **Approvers are resolved when a step becomes current** and stored as assignments; a role change later does not change a running step. Escalation adds fallback assignments once (`EscalatedAt`).
+4. **`all` is "every original approver, or one fallback approver"**: escalation can unblock a step and never makes it harder (`StepRules.IsApproved`).
+5. **Four-eyes** (`Approvals.Requests.OwnRequest`, 403) unless the tenant setting `Approvals.AllowSelfApproval` lists the flow. **An agent never decides** (`Approvals.AgentsCannotDecide`), whatever it is granted; an agent may submit for the user it acts for.
+6. **Decisions are append-only** (`IAppendOnly`) and unique per person and step. A decision commits the decision, the step change, the events and the e-mails in one unit of work.
+7. **E-mail goes through `IMailSender`** (the optional `mail` module; the kernel's fallback refuses quietly), keyed `approvals:<kind>:<request>:<step>:<n>:<person>` so a repeat of the job or a retry sends once, in the tenant's default language. Never put the request's `data`, a comment's author address or any address into an event, audit entry or log.
+8. **The job** `Approvals.Reminders.Run` runs per tenant every 15 minutes and handles each due step in a unit of work of its own; it must be safe to run twice.
+9. **Skip conditions** (`SkipWhen`) run once at submit on the request's `data`; they are code and are not in the snapshot (only `HasSkipCondition`).
 
-1. **A property of an entity**: Domain (the property), Infrastructure (`ApprovalRequestModel`: type, length, index), Application (the validator and the DTOs), Api (the response record and the endpoint). Update the PRD requirement and the ERD first.
-2. **A new entity**: run `eolent entity add <Entity> --module Approvals --field name:string:required ...` (MCP tool `add_entity`; it writes the files of all layers, the registration, the endpoint mapping, the permissions and the manifest, and runs the tests; `--dry-run` shows the steps; `--json` for an agent), then `eolent migrations add <Name>` (MCP tool `add_migration`). Do it by hand only for what the command cannot do (rules, events). A field that takes one of a fixed list the code relies on (a status) is `--field 'status:string:values=Open|InProgress|Closed:default=Open'`: the server refuses another code and a create without it takes the default. Renaming or removing such a value is a change of the code **and** of the rows: the same change carries a migration that updates the rows that hold the old code (or the rule keeps accepting it until they are gone); the command never does it. A list a tenant manages (a category, a priority) is an entity of its own with a reference to it instead. Every entity also gets API tests (`<Entity>ApiTests`) over the module's test host (`tests/Eolent.Approvals.Tests/ApprovalsApiHost.cs`: the module in a real pipeline with two tenants, an administrator in each and a user with no grants): tenant B can neither read, list nor change a row of tenant A, a person without the permission is refused, and a reference to a row of another tenant is refused. The host is written once and is yours: register there what your handlers need (another module, a service of the host). The entity name in `module.json` must match the class name; a tenant-scoped entity must implement `ITenantScoped`.
-3. **An operation**: declare it once with `EolentOperation` in `ApprovalRequestEndpoints`, add its permission to `module.json`, then run the module's tests with `EOLENT_UPDATE_MANIFESTS=1` (they rewrite `operations`), build, and run them again. The rewrite reads the endpoints without loading the module's manifest, so it also repairs a `module.json` whose operations name a permission you removed. The test registers the services your handlers ask for in `Services(...)` (a service it does not know is taken for the request body and the test fails with a binding error), and an application that maps `MapEolentAccess("approvals")` in its host maps it in this test too.
-4. **An event**: add it to `module.json` (`events`, direction `publishes`, with `entity`), and create it through `IOutbox.Publish` inside the use case so it is saved with the change.
-5. **A permission or feature**: only in `module.json`, with the module's PascalCase prefix; check it with `RequirePermission` on the endpoint.
-6. **A background job**: run `eolent job add Approvals <Name> [--cron "<fields>" --time-zone <zone> --calendar workingDays:CZ] [--tenancy host]` (MCP tool `add_job`): it writes the job's class in the Application layer, registers it and adds it and its run permission to `module.json`. Write the work in the class through the module's services and the unit of work, safe to run again for the same occurrence (an interrupted attempt runs again); a `perTenant` job gets its tenant from the scheduler and never loops over tenants. The host needs the jobs module (`AddEolentJobs()`, `MapEolentJobs()`).
+## How to change things
 
-## Rules that are easy to break
+- **An operation**: declare it once with `EolentOperation` in `ApprovalsEndpoints`, add its permission to `module.json`, run the tests with `EOLENT_UPDATE_MANIFESTS=1`, build, run again. Update the PRD first.
+- **A column**: Domain, `ApprovalsModel`, the store, the view record in Contracts, the ERD. The application owns the migrations.
+- **An error code**: `ApprovalErrors`, `module.json` `errors`, `i18n/en.json` (`.Title`, and `.Detail` only with arguments the manifest lists) and `cs.json`.
+- **A message of an e-mail**: `i18n/en.json` and `cs.json` (`Approvals.Mail.<Kind>.Subject|Body`, arguments `title`, `flow`, `step`, `link`, `comment`, `dueAt`).
+- **Tests**: `tests/Shared/ApprovalsContract/ApprovalsDataContract.cs` runs on PostgreSQL and SQL Server with a fake directory, mail box and clock; add a case there for every rule above you touch.
 
-- Never use `Guid.NewGuid()` for an entity or an event; use `IIdGenerator`.
-- Never write `TenantId` yourself, and never use `IgnoreQueryFilters()` outside tests (the Infrastructure layer bans it).
-- Never set `Version` yourself; the data layer does. A change endpoint must call `CheckIfMatch` before it looks at the body.
-- Do not reference another module's tables, entities or Infrastructure. Use its `Contracts` lookups, and keep only its ids in your tables.
-- A document that must not change after it is issued takes a snapshot of what it needs from other modules (ADR 0009, rule 4).
-- The module ships no migrations: the application owns them (`docs/data-layer.md`).
+## Checks
 
-## What the platform does for you (so you do not write it again)
-
-- **Idempotency**: `.Idempotent()` on an endpoint makes the platform read the `Idempotency-Key`, replay the stored response for a repeat, and refuse a reused key with another body. The claim is saved in the same transaction as the work, which is why a use case must save through `IUnitOfWork.CommitAsync`: an idempotent endpoint whose use case saves any other way is not protected (the platform logs a warning).
-- **Concurrency**: `.RequiresIfMatch()` and `.EmitsETag()` declare the contract; the endpoint calls `CheckIfMatch` and `SetETag`, the data layer sets `Version`.
-- **Tenant isolation, audit and the outbox** come from the data layer and the unit of work.
-
-## Tests
-
-`dotnet test tests/Eolent.Approvals.Tests`. Write the rules as tests of the use cases with the store replaced by a list in memory (see `ApprovalRequestServiceTests`); add a test on a real database for anything the database enforces (unique indexes, constraints) in the data tests of the repository. Name each test after the PRD requirement it checks.
-
-The store tests of the template run on the in-memory provider: they do not check how a query is translated or how the database compares text and ids. Text search (`Contains`) follows the database collation: on SQL Server it is usually case-insensitive and on PostgreSQL case-sensitive, so decide the rule you want and normalise in the store. The repository's data tests check the patterns the template uses (paging by sort value and id) on a real PostgreSQL and SQL Server (`KeysetPagingContract`); add a test there for any other query shape you introduce.
+```bash
+dotnet format && dotnet build && dotnet test      # the database tests need Docker; add --filter "Category!=Database" to skip them
+```
