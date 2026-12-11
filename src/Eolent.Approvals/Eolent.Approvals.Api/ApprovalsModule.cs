@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Eolent.Approvals.Application;
 using Eolent.Approvals.Contracts;
 using Eolent.Approvals.Infrastructure;
@@ -7,6 +9,7 @@ using Eolent.Kernel.Jobs;
 using Eolent.Kernel.Modules;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace Eolent.Approvals.Api;
 
@@ -25,6 +28,8 @@ public sealed class ApprovalsModule : EolentModule
         services.TryAddSingleton<ApprovalsOptions>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IModuleModel, ApprovalsModel>());
         services.TryAddSingleton(static provider => new FlowRegistry(provider.GetServices<ApprovalFlow>()));
+        // A flow that breaks the rules (no steps, more than ten, a duplicate name) stops the application at start, not at the first submit.
+        services.AddHostedService<FlowCheck>();
         services.TryAddScoped<IApprovalStore, EfApprovalStore>();
         services.TryAddScoped<ApproverResolver>();
         services.TryAddScoped<ApprovalNotifier>();
@@ -34,4 +39,16 @@ public sealed class ApprovalsModule : EolentModule
         services.TryAddScoped<IApprovals>(static provider => provider.GetRequiredService<ApprovalService>());
         services.AddEolentJob<RemindersJob>(RemindersJob.Name);
     }
+}
+
+/// <summary>Builds the flow registry when the host starts, so an invalid flow fails the start-up.</summary>
+internal sealed class FlowCheck(FlowRegistry registry) : IHostedService
+{
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        _ = registry;
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }
