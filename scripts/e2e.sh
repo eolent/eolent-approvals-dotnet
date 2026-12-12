@@ -15,6 +15,12 @@ call() { # who method path [body] -> prints "status body"
   curl -s -o /tmp/e2e.out -w '%{http_code}' -X "$method" -H "Authorization: Bearer $(tok "$who")" -H 'Content-Type: application/json' ${body:+-d "$body"} "$BASE$path"; echo " $(cat /tmp/e2e.out)"
 }
 RUN=$RANDOM$RANDOM
+# Polls the catcher until a message with this subject line arrives (here-strings: a pipe into grep -q can fail under pipefail on a large history).
+wait_mail() {
+  local subject=$1 m=""
+  for i in $(seq 1 30); do m=$(curl -sf "$CATCHER/received" || true); grep -q "Subject: $subject" <<<"$m" && return 0; sleep 1; done
+  echo "no mail with the subject '$subject': ${m:0:300}" >&2; return 1
+}
 fail() { echo "FAIL: $*" >&2; exit 1; }
 field() { python3 -c "import sys,json;d=json.loads(sys.stdin.read().split(' ',1)[1]);print(eval(sys.argv[1]))" "$1"; }
 
@@ -45,12 +51,11 @@ for i in $(seq 1 20); do r=$(call ann GET /demo/purchase-requests); echo "$r" | 
 echo "$r" | grep -q '"status":"rejected"' || fail "status not rejected: $r"
 
 echo "7. The e-mail caught by the mail catcher (assignment mail to Bob)"
-for i in $(seq 1 30); do m=$(curl -sf "$CATCHER/received"); echo "$m" | grep -q "Subject: Approval needed: Laptops $RUN" && break; sleep 1; done
-echo "$m" | grep -q "Subject: Approval needed: Laptops $RUN" || fail "no assignment mail for this request: $m"
+wait_mail "Approval needed: Laptops $RUN" || fail "no assignment mail for this request"
+m=$(curl -sf "$CATCHER/received")
 echo "$m" | python3 -c "import sys,json;print('   mails caught:',len(json.load(sys.stdin)['items']))"
 echo "8. The reminder job sends a reminder for a request that is still waiting"
 r=$(call ann POST /demo/purchase-requests '{"title":"Monitors '$RUN'","amount":300}'); echo "${r:0:3}" | grep -q 201 || fail "submit 3: $r"
 curl -sf -o /dev/null -X POST -H "Authorization: Bearer $(tok erin)" -H "Idempotency-Key: e2e-$RANDOM-$RANDOM" "$BASE/api/v1/jobs/Approvals.Reminders.Run/actions/run" || fail "job run"
-for i in $(seq 1 30); do m=$(curl -sf "$CATCHER/received"); echo "$m" | grep -q "Subject: Reminder: approval needed for Monitors $RUN" && break; sleep 1; done
-echo "$m" | grep -q "Subject: Reminder: approval needed for Monitors $RUN" || fail "no reminder mail"
+wait_mail "Reminder: approval needed for Monitors $RUN" || fail "no reminder mail"
 echo "OK"
