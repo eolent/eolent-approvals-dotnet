@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using Eolent.Approvals.Domain;
@@ -41,7 +42,7 @@ public enum MailKind
 
 /// <summary>
 /// Queues the module's e-mails through the kernel's mail sender, in the unit of work of the change that causes them (ADR 0027): a rolled-back change sends nothing, and the key
-/// <c>approvals:&lt;kind&gt;:&lt;request&gt;:&lt;step&gt;:&lt;n&gt;:&lt;person&gt;</c> makes a repeat send once. The text is the module's localized message in the tenant's default culture (a person has no language
+/// <c>approvals:&lt;kind&gt;:&lt;request&gt;:&lt;step&gt;:&lt;n&gt;:&lt;hash of request and person&gt;</c> makes a repeat send once. The text is the module's localized message in the tenant's default culture (a person has no language
 /// of their own yet); it holds the request's title and link, never the record or its data. Without the mail module the sender refuses quietly and nothing is sent.
 /// </summary>
 public sealed class ApprovalNotifier(IMailSender mail, IPrincipalDirectory directory, IMessageLocalizer localizer, IDefaultCultureProvider cultures, ISettings settings, ITenantContext tenants)
@@ -91,11 +92,15 @@ public sealed class ApprovalNotifier(IMailSender mail, IPrincipalDirectory direc
                     continue;
                 }
 
-                var key = string.Create(CultureInfo.InvariantCulture, $"approvals:{kind.ToString().ToLowerInvariant()}:{request.Id:N}:{stepIndex}:{number}:{contact.Id:N}");
+                var key = string.Create(CultureInfo.InvariantCulture, $"approvals:{kind.ToString().ToLowerInvariant()}:{request.Id:N}:{stepIndex}:{number}:{Recipient(request.Id, contact.Id)}");
                 await mail.QueueAsync(new MailMessage(key, [contact.Email], Trim(subject), text, html), cancellationToken).ConfigureAwait(false);
             }
         }
     }
+
+    /// <summary>The recipient's part of a mail key: a one-way hash of the request and the person, so the key holds no identifier of a person (hub ADR 0027) and still differs per recipient.</summary>
+    private static string Recipient(Guid requestId, Guid principalId)
+        => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{requestId:N}:{principalId:N}")), 0, 12).ToLowerInvariant();
 
     private async Task<string?> AbsoluteLinkAsync(string? link, Guid? tenantId, CancellationToken cancellationToken)
     {
