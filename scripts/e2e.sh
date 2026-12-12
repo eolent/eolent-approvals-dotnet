@@ -58,4 +58,13 @@ echo "8. The reminder job sends a reminder for a request that is still waiting"
 r=$(call ann POST /demo/purchase-requests '{"title":"Monitors '$RUN'","amount":300}'); echo "${r:0:3}" | grep -q 201 || fail "submit 3: $r"
 curl -sf -o /dev/null -X POST -H "Authorization: Bearer $(tok erin)" -H "Idempotency-Key: e2e-$RANDOM-$RANDOM" "$BASE/api/v1/jobs/Approvals.Reminders.Run/actions/run" || fail "job run"
 wait_mail "Reminder: approval needed for Monitors $RUN" || fail "no reminder mail"
+echo "9. Bob, an approver and not the requester, lists the request without any read permission"
+r=$(call bob GET /api/v1/approvals/requests); grep -q "$req" <<<"$r" || fail "bob does not see a request he decided: $r"
+
+echo "10. Ann withdraws a request and the purchase becomes withdrawn (event subscriber)"
+r=$(call ann POST /demo/purchase-requests '{"title":"Cables '$RUN'","amount":50}'); echo "${r:0:3}" | grep -q 201 || fail "submit 4: $r"
+req4=$(echo "$r" | field "d['approvalRequestId']")
+r=$(call ann POST "/api/v1/approvals/requests/$req4/actions/withdraw"); echo "${r:0:3}" | grep -qE "^(200|204)" || fail "withdraw: $r"
+for i in $(seq 1 20); do r=$(call ann GET /demo/purchase-requests); grep -q '"status":"withdrawn"' <<<"$r" && break; sleep 1; done
+grep -q '"status":"withdrawn"' <<<"$r" || fail "status not withdrawn: $r"
 echo "OK"
