@@ -171,6 +171,16 @@ public sealed class EfApprovalStore(EolentDbContext context) : IApprovalStore
             q = q.Where(r => r.RequestedBy == by);
         }
 
+        if (f.ParticipantOf is { } person)
+        {
+            var via = f.ViaDelegators ?? [];
+            var assignments = Set<ApprovalAssignment>();
+            var decisions = Set<ApprovalDecision>();
+            q = q.Where(r => r.RequestedBy == person
+                || assignments.Any(a => a.RequestId == r.Id && (a.PrincipalId == person || via.Contains(a.PrincipalId)))
+                || decisions.Any(d => d.RequestId == r.Id && d.DecidedBy == person));
+        }
+
         return q;
     }
 }

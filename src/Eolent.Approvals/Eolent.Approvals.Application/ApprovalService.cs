@@ -392,11 +392,27 @@ public sealed class ApprovalService(
         return await ViewAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>A page of requests. Without <paramref name="mayReadAll"/> only the caller's own requests are listed.</summary>
-    public async Task<(IReadOnlyList<ApprovalRequestView> Items, bool HasMore)> ListAsync(RequestFilter filter, bool mayReadAll, int limit, RequestPosition? after, CancellationToken cancellationToken)
+    /// <summary>
+    /// Who sees which requests: with the read permission all of them, otherwise the ones the caller took part in: as the requester, as an assignee of any step, as a person who decided a step, or as the
+    /// active delegate of an assignee (PRD: a requester and an assignee also read their own).
+    /// </summary>
+    private async Task<RequestFilter> VisibleAsync(RequestFilter filter, bool mayReadAll, CancellationToken cancellationToken)
     {
         var caller = callers.Current ?? throw EolentException.Unauthenticated();
-        var effective = mayReadAll ? filter : filter with { RequestedBy = caller.Id };
+        if (mayReadAll)
+        {
+            return filter;
+        }
+
+        var today = await TodayAsync(cancellationToken).ConfigureAwait(false);
+        var delegators = (await store.GetActiveDelegationsToAsync(caller.Id, today, cancellationToken).ConfigureAwait(false)).Select(static d => d.DelegatorId).Distinct().ToList();
+        return filter with { ParticipantOf = caller.Id, ViaDelegators = delegators };
+    }
+
+    /// <summary>A page of requests. Without <paramref name="mayReadAll"/> the requests the caller took part in are listed.</summary>
+    public async Task<(IReadOnlyList<ApprovalRequestView> Items, bool HasMore)> ListAsync(RequestFilter filter, bool mayReadAll, int limit, RequestPosition? after, CancellationToken cancellationToken)
+    {
+        var effective = await VisibleAsync(filter, mayReadAll, cancellationToken).ConfigureAwait(false);
         var page = await store.ListAsync(effective, limit, after, cancellationToken).ConfigureAwait(false);
         var items = new List<ApprovalRequestView>();
         foreach (var request in page.Items)
@@ -408,11 +424,8 @@ public sealed class ApprovalService(
     }
 
     /// <summary>How many requests match (same visibility as <see cref="ListAsync"/>).</summary>
-    public Task<int> CountAsync(RequestFilter filter, bool mayReadAll, CancellationToken cancellationToken)
-    {
-        var caller = callers.Current ?? throw EolentException.Unauthenticated();
-        return store.CountAsync(mayReadAll ? filter : filter with { RequestedBy = caller.Id }, cancellationToken);
-    }
+    public async Task<int> CountAsync(RequestFilter filter, bool mayReadAll, CancellationToken cancellationToken)
+        => await store.CountAsync(await VisibleAsync(filter, mayReadAll, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 
     /// <summary>"My approvals": the requests that wait for the calling person, directly or as a delegate.</summary>
     public async Task<IReadOnlyList<InboxItem>> InboxAsync(CancellationToken cancellationToken)

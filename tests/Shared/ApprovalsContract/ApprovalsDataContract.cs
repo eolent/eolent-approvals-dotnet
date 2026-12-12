@@ -436,6 +436,40 @@ public abstract class ApprovalsDataContract
     }
 
     [Fact]
+    public async Task Without_the_read_permission_a_person_lists_the_requests_they_took_part_in()
+    {
+        await using var w = await NewWorldAsync();
+        w.As(Ann);
+        var request = await w.SubmitAsync("purchase-request", "pr-30");
+        var none = new RequestFilter(null, null, null, null, null, null);
+        Task<IReadOnlyList<Guid>> Visible(Guid who)
+        {
+            w.As(who);
+            return w.InScopeAsync(async sp => (IReadOnlyList<Guid>)[.. (await sp.GetRequiredService<ApprovalService>().ListAsync(none, false, 50, null, CancellationToken.None)).Items.Select(static i => i.Id)]);
+        }
+
+        // The requester and the current assignee see it; somebody who has nothing to do with it does not.
+        Assert.Equal([request.Id], await Visible(Ann));
+        Assert.Equal([request.Id], await Visible(Bob));
+        Assert.Empty(await Visible(Erin));
+
+        // A person who decided still sees it afterwards, and the next assignee sees it once the step is theirs.
+        w.As(Bob);
+        await w.DecideAsync(request.Id, 0, "approve");
+        Assert.Equal([request.Id], await Visible(Bob));
+        Assert.Equal([request.Id], await Visible(Carol));
+
+        // The active delegate of an assignee sees it too.
+        w.As(Carol);
+        await w.InScopeAsync(async sp =>
+        {
+            await sp.GetRequiredService<ApprovalService>().DelegateAsync(Carol, Erin, DateOnly.FromDateTime(w.Time.GetUtcNow().UtcDateTime), DateOnly.FromDateTime(w.Time.GetUtcNow().UtcDateTime).AddDays(3), null, CancellationToken.None);
+            return 0;
+        });
+        Assert.Equal([request.Id], await Visible(Erin));
+    }
+
+    [Fact]
     public async Task The_requester_can_withdraw_and_the_owning_module_can_cancel()
     {
         await using var w = await NewWorldAsync();

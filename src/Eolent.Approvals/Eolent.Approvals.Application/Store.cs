@@ -10,7 +10,7 @@ namespace Eolent.Approvals.Application;
 public sealed record RequestPosition(DateTimeOffset CreatedAt, Guid Id);
 
 /// <summary>What a list of requests is narrowed to; null means any.</summary>
-public sealed record RequestFilter(string? State, string? Flow, string? SubjectModule, string? SubjectEntityType, string? SubjectEntityId, Guid? RequestedBy);
+public sealed record RequestFilter(string? State, string? Flow, string? SubjectModule, string? SubjectEntityType, string? SubjectEntityId, Guid? RequestedBy, Guid? ParticipantOf = null, IReadOnlyList<Guid>? ViaDelegators = null);
 
 /// <summary>A page of requests, newest first.</summary>
 public sealed record RequestPage(IReadOnlyList<ApprovalRequest> Items, bool HasMore);
