@@ -175,7 +175,7 @@ namespace Eolent.Samples.PurchaseRequests
     internal sealed class PurchaseOutcomeSubscriber(PurchaseRequests store) : IEventSubscriber
     {
         /// <inheritdoc />
-        public IReadOnlyCollection<string> EventTypes { get; } = [ApprovalEvents.RequestApproved, ApprovalEvents.RequestRejected];
+        public IReadOnlyCollection<string> EventTypes { get; } = [ApprovalEvents.RequestApproved, ApprovalEvents.RequestRejected, ApprovalEvents.RequestWithdrawn, ApprovalEvents.RequestCancelled];
 
         /// <inheritdoc />
         public Task HandleAsync(EventEnvelope envelope, CancellationToken cancellationToken)
@@ -184,11 +184,19 @@ namespace Eolent.Samples.PurchaseRequests
             var subject = data.RootElement.GetProperty("subject");
             if (subject.GetProperty("module").GetString() == "purchasing")
             {
-                store.SetStatus(subject.GetProperty("entityId").GetString()!, envelope.Type == ApprovalEvents.RequestApproved ? "approved" : "rejected");
+                store.SetStatus(subject.GetProperty("entityId").GetString()!, Status(envelope.Type));
             }
 
             return Task.CompletedTask;
         }
+
+        private static string Status(string eventType) => eventType switch
+        {
+            ApprovalEvents.RequestApproved => "approved",
+            ApprovalEvents.RequestRejected => "rejected",
+            ApprovalEvents.RequestWithdrawn => "withdrawn",
+            _ => "cancelled",
+        };
     }
 
     /// <summary>The context of the sample: the kernel's, with the models of the installed modules.</summary>
