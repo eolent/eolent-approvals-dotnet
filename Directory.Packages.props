@@ -16,6 +16,8 @@
     <PackageVersion Include="Eolent.Kernel" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Kernel.AspNetCore" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Kernel.Data" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Kernel.Data.PostgreSql" Version="$(EolentKernelVersion)" />
+    <PackageVersion Include="Eolent.Kernel.Http" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Kernel.Validation" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Kernel.Testing" Version="$(EolentKernelVersion)" />
     <PackageVersion Include="Eolent.Kernel.Testing.Data.PostgreSql" Version="$(EolentKernelVersion)" />

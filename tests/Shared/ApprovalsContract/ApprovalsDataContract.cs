@@ -14,6 +14,7 @@ using Eolent.Kernel.Data;
 using Eolent.Kernel.Errors;
 using Eolent.Kernel.Mail;
 using Eolent.Kernel.Modules;
+using Eolent.Kernel.Outbox;
 using Eolent.Kernel.Persistence;
 using Eolent.Kernel.Settings;
 using Eolent.Kernel.Tenants;
@@ -400,6 +401,38 @@ public abstract class ApprovalsDataContract
         Assert.Equal(1, await w.RunJobAsync());
         Assert.Equal(0, await w.RunJobAsync());
         Assert.Single(w.Mail.Sent, static m => m.Subject.StartsWith("Reminder:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_approved_and_rejected_events_carry_the_subject_and_outcome_that_owning_modules_read()
+    {
+        await using var w = await NewWorldAsync();
+        w.As(Ann);
+        var skipped = await w.SubmitAsync("small-purchase", "pr-20", data: "{\"amount\":500}");
+        Assert.Equal(ApprovalState.Approved, skipped.State);
+        var second = await w.SubmitAsync("purchase-request", "pr-21");
+        w.As(Bob);
+        await w.DecideAsync(second.Id, 0, "reject", "Too expensive");
+
+        var messages = await w.InScopeAsync(sp => sp.GetRequiredService<IOutboxStore>().GetDueAsync(200, w.Time.GetUtcNow().AddYears(1), CancellationToken.None));
+
+        // A module that owns the record reads these fields from the event (the purchase request sample does): they are part of the contract.
+        var approved = Assert.Single(messages, static m => m.Type == ApprovalEvents.RequestApproved);
+        var approvedData = JsonDocument.Parse(approved.Json).RootElement.GetProperty("data");
+        Assert.Equal(skipped.Id, approvedData.GetProperty("requestId").GetGuid());
+        Assert.Equal(Ann, approvedData.GetProperty("requestedBy").GetGuid());
+        Assert.Equal("purchasing", approvedData.GetProperty("subject").GetProperty("module").GetString());
+        Assert.Equal("PurchaseRequest", approvedData.GetProperty("subject").GetProperty("entityType").GetString());
+        Assert.Equal("pr-20", approvedData.GetProperty("subject").GetProperty("entityId").GetString());
+        Assert.Equal(JsonValueKind.String, approvedData.GetProperty("decidedAt").ValueKind);
+
+        var rejected = Assert.Single(messages, static m => m.Type == ApprovalEvents.RequestRejected);
+        var rejectedData = JsonDocument.Parse(rejected.Json).RootElement.GetProperty("data");
+        Assert.Equal(second.Id, rejectedData.GetProperty("requestId").GetGuid());
+        Assert.Equal("pr-21", rejectedData.GetProperty("subject").GetProperty("entityId").GetString());
+        Assert.Equal("purchasing", rejectedData.GetProperty("subject").GetProperty("module").GetString());
+        Assert.Equal(Bob, rejectedData.GetProperty("decidedBy").GetGuid());
+        Assert.Equal("Budget owner", rejectedData.GetProperty("step").GetString());
     }
 
     [Fact]
