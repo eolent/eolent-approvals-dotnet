@@ -16,3 +16,5 @@ This repository builds against the kernel **from source** because the kernel rel
 10. Add `docs/catalog-entry.json` to the `modules` of the hub's `modules/catalog.json` (replace `VERSION` and `NEXT_MINOR`; the catalog test checks it), and set `HUB_REF` of the requirements job to the hub commit that has the PRD.
 
 Until then `KERNEL_REF` in `ci.yml` names the commit of `eolent-dotnet` the kernel is packed from.
+
+The same list is tracked in https://github.com/eolent/eolent-approvals-dotnet/issues/5.
