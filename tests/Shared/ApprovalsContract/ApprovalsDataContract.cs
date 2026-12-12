@@ -367,6 +367,42 @@ public abstract class ApprovalsDataContract
     }
 
     [Fact]
+    public async Task A_fallback_who_is_already_an_approver_keeps_one_assignment_and_only_new_people_are_told()
+    {
+        await using var w = await NewWorldAsync();
+
+        // The fallback role holds the budget owner too, who is already an approver of the step (PRD W3).
+        w.People.Roles["Director"] = [Bob, Erin];
+        w.As(Ann);
+        var request = await w.SubmitAsync("purchase-request", "pr-12");
+
+        w.Time.Advance(TimeSpan.FromDays(6));
+        Assert.True(await w.RunJobAsync() >= 1);
+        Assert.Equal(0, await w.RunJobAsync());
+
+        var view = await w.InScopeAsync(sp => sp.GetRequiredService<ApprovalService>().GetAsync(request.Id, true, CancellationToken.None));
+        Assert.Single(view.Steps[0].Assignees, Bob);
+        Assert.Single(view.Steps[0].Assignees, Erin);
+
+        // Only the person who was added is told about the escalation (the count the event carries).
+        Assert.Single(w.Mail.Sent, static m => m.Subject.StartsWith("Approval overdue:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_step_that_is_current_after_its_first_reminder_instant_gets_one_reminder_at_the_next_run()
+    {
+        await using var w = await NewWorldAsync();
+        w.As(Ann);
+        await w.SubmitAsync("purchase-request", "pr-13");
+
+        // The job did not run for days: the first reminder instant is long past, still only one reminder goes out now, and none again at the same time.
+        w.Time.Advance(TimeSpan.FromDays(3.5));
+        Assert.Equal(1, await w.RunJobAsync());
+        Assert.Equal(0, await w.RunJobAsync());
+        Assert.Single(w.Mail.Sent, static m => m.Subject.StartsWith("Reminder:", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task The_requester_can_withdraw_and_the_owning_module_can_cancel()
     {
         await using var w = await NewWorldAsync();
