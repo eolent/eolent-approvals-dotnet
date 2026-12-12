@@ -1,0 +1,42 @@
+{
+  "name": "approvals",
+  "displayName": "Approvals",
+  "summary": "Ask people to approve a record before it goes on: flows of one to ten steps, approvers by role or by name, any-of or all-of, four-eyes, deadlines with reminders and a fallback, delegation while away, and an e-mail to the people who have to decide.",
+  "keywords": [
+    "approval",
+    "approvals",
+    "approve",
+    "workflow",
+    "four-eyes",
+    "sign-off",
+    "purchase request",
+    "leave request",
+    "authorisation",
+    "delegation"
+  ],
+  "contract": {
+    "prd": "docs/prd/approvals.md",
+    "erd": "docs/erd/approvals.md"
+  },
+  "licence": "Apache-2.0",
+  "settings": [
+    "Approvals.AllowSelfApproval",
+    "Approvals.BaseUrl",
+    "Approvals.TimeZone"
+  ],
+  "implementations": {
+    "dotnet": {
+      "repository": "https://github.com/eolent/eolent-approvals-dotnet",
+      "package": "Eolent.Approvals",
+      "kernel": ">=VERSION <NEXT_MINOR",
+      "module": "Eolent.Approvals.Api.ApprovalsModule",
+      "endpoints": "MapEolentApprovals"
+    },
+    "react": {
+      "repository": "https://github.com/eolent/eolent-approvals-react",
+      "package": "@eolent/approvals",
+      "kernel": ">=VERSION <NEXT_MINOR",
+      "module": "approvalsModule"
+    }
+  }
+}

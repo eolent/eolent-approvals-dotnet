@@ -11,8 +11,8 @@ This repository builds against the kernel **from source** because the kernel rel
 5. Set `<Version>` in `Directory.Build.props` and the `version` of `src/Eolent.Approvals/Eolent.Approvals.Api/module.json` to `V` (CI checks they are equal), restore with `dotnet restore --force-evaluate`, **remove `packages.lock.json` from `.gitignore` and commit the lock files** and put `--locked-mode` back on the restores of `ci.yml`.
 6. Add the `versionRange` of the dependencies in `module.json` for the kernel minor (`>=V <next minor`).
 7. Move the `Unreleased` entries of `CHANGELOG.md` into the section of `V`.
-8. Make the repository public (the add-on is open source, plan decision APQ1), enable the `release` environment and `PUBLISH_ENABLED` as `docs/releasing.md` says, and tag.
+8. Make the repository public and create the ruleset of the `main` branch: GitHub's plan does not offer rulesets on a private repository, so it is saved in `docs/main-protection.ruleset.json` (`gh api -X POST repos/eolent/eolent-approvals-dotnet/rulesets --input docs/main-protection.ruleset.json`). Meanwhile pull requests are merged by the maintainer after a green CI. Also make the repository public (the add-on is open source, plan decision APQ1), enable the `release` environment and `PUBLISH_ENABLED` as `docs/releasing.md` says, and tag.
 9. The React package `@eolent/approvals` has the same switch in its repository (`docs/before-release.md` there).
-10. Add the entry of the module to the hub's catalog (`catalog/`), and set `HUB_REF` of the requirements job to the hub commit that has the PRD.
+10. Add `docs/catalog-entry.json` to the `modules` of the hub's `modules/catalog.json` (replace `VERSION` and `NEXT_MINOR`; the catalog test checks it), and set `HUB_REF` of the requirements job to the hub commit that has the PRD.
 
 Until then `KERNEL_REF` in `ci.yml` names the commit of `eolent-dotnet` the kernel is packed from.

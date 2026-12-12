@@ -8,6 +8,7 @@
   <ItemGroup>
     <PackageReference Include="Eolent.Kernel" />
     <PackageReference Include="Eolent.Kernel.Validation" />
+    <PackageReference Include="Eolent.Identity.Contracts" />
     <ProjectReference Include="..\Eolent.Approvals.Contracts\Eolent.Approvals.Contracts.csproj" />
     <ProjectReference Include="..\Eolent.Approvals.Domain\Eolent.Approvals.Domain.csproj" />
   </ItemGroup>
