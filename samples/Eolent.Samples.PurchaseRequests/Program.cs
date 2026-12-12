@@ -38,9 +38,9 @@ using Microsoft.Extensions.Hosting;
 // The sample shows how a module (here only a few lines in this host) uses Approvals: it declares a flow, calls IApprovals.SubmitAsync in its unit of work, and reacts to approvals.request.approved
 // and approvals.request.rejected. THIS SAMPLE IS NOT FOR PRODUCTION: tokens come from the test issuer, and the purchase requests live in memory.
 var builder = WebApplication.CreateBuilder(args);
-if (builder.Environment.IsProduction())
+if (!builder.Environment.IsDevelopment())
 {
-    throw new InvalidOperationException("The purchase request sample uses test tokens and refuses to run in Production.");
+    throw new InvalidOperationException("The purchase request sample uses test tokens and runs only in Development.");
 }
 
 var connection = builder.Configuration["PURCHASE_SAMPLE_CONNECTION"] ?? "Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=eolent_purchase_sample";
@@ -96,11 +96,19 @@ app.MapEolentApprovals();
 app.MapPost("/demo/purchase-requests", async (HttpContext context, PurchaseRequests store, IApprovals approvals, IUnitOfWork unit) =>
 {
     var body = await context.Request.ReadFromJsonAsync<NewPurchase>(context.RequestAborted) ?? throw new BadHttpRequestException("A body is needed.");
-    var item = store.Add(body.Title, body.Amount);
+    if (string.IsNullOrWhiteSpace(body.Title) || body.Amount <= 0)
+    {
+        throw new BadHttpRequestException("A title and a positive amount are needed.");
+    }
+
+    var item = new PurchaseItem(Guid.CreateVersion7(), body.Title.Trim(), body.Amount);
     var view = await approvals.SubmitAsync(
         new SubmitApproval(Sample.Flow().Name, new ApprovalSubject("purchasing", "PurchaseRequest", item.Id.ToString(), $"{item.Title}, {item.Amount} EUR", "/purchase-requests/" + item.Id), JsonSerializer.SerializeToElement(new { amount = item.Amount }), item.Id.ToString()),
         context.RequestAborted);
     await unit.CommitAsync(context.RequestAborted);
+
+    // Kept only once the approval request is saved, so a refused submission leaves nothing behind.
+    store.Add(item);
     return Results.Created("/demo/purchase-requests/" + item.Id, new { item.Id, item.Title, item.Amount, item.Status, approvalRequestId = view.Id });
 }).RequireAuthenticatedCaller();
 app.MapGet("/demo/purchase-requests", (PurchaseRequests store) => Results.Ok(store.All())).RequireAuthenticatedCaller();
@@ -150,12 +158,7 @@ namespace Eolent.Samples.PurchaseRequests
     {
         private readonly ConcurrentDictionary<Guid, PurchaseItem> _items = new();
 
-        public PurchaseItem Add(string title, decimal amount)
-        {
-            var item = new PurchaseItem(Guid.CreateVersion7(), title, amount);
-            _items[item.Id] = item;
-            return item;
-        }
+        public void Add(PurchaseItem item) => _items[item.Id] = item;
 
         public IReadOnlyList<PurchaseItem> All() => [.. _items.Values.OrderBy(static i => i.Title, StringComparer.Ordinal)];
 
