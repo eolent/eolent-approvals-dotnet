@@ -130,7 +130,10 @@ public sealed class ApprovalService(
         }
         catch (UniqueViolationException)
         {
-            throw EolentException.Of(ApprovalErrors.AlreadyPending, 409, ("requestId", Guid.Empty));
+            // The race lost: the winner is already committed, so report its real id.
+            var subject = request.Subject;
+            var winner = await store.FindPendingAsync(ApprovalRequest.MarkerFor(request.Flow, subject.Module, subject.EntityType, subject.EntityId), cancellationToken).ConfigureAwait(false);
+            throw EolentException.Of(ApprovalErrors.AlreadyPending, 409, ("requestId", winner?.Id ?? Guid.Empty));
         }
 
         return view;
