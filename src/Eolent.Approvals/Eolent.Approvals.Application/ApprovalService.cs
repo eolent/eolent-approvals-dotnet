@@ -130,7 +130,21 @@ public sealed class ApprovalService(
         }
         catch (UniqueViolationException)
         {
-            throw EolentException.Of(ApprovalErrors.AlreadyPending, 409, ("requestId", Guid.Empty));
+            // The race lost: say which request won when it can be read, and leave the id out rather than invent one.
+            Guid? winner = null;
+            try
+            {
+                var subject = request.Subject;
+                winner = (await store.FindPendingAsync(ApprovalRequest.MarkerFor(request.Flow, subject.Module, subject.EntityType, subject.EntityId), cancellationToken).ConfigureAwait(false))?.Id;
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                // The context may be unusable after the failed save; the 409 stands without the id.
+            }
+
+            throw winner is { } id
+                ? EolentException.Of(ApprovalErrors.AlreadyPending, 409, ("requestId", id))
+                : EolentException.Of(ApprovalErrors.AlreadyPending, 409);
         }
 
         return view;

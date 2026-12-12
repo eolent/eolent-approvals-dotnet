@@ -83,6 +83,7 @@ public static class ApprovalsEndpoints
             .Idempotent()
             .Accepts<SubmitRequestBody>("application/json")
             .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .Produces<ApprovalRequestView>(StatusCodes.Status201Created);
         endpoints.MapGet("/api/v1/approvals/requests/{requestId}", (Func<string, HttpContext, ApprovalService, IPermissionChecker, ICallerAccessor, Task<IResult>>)GetAsync)
             .RequireAuthenticatedCaller()
