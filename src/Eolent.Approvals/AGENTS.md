@@ -25,7 +25,7 @@ Approval flows for records of other modules: a purchase request, a leave request
 4. **`all` is "every original approver, or one fallback approver"**: escalation can unblock a step and never makes it harder (`StepRules.IsApproved`).
 5. **Four-eyes** (`Approvals.Requests.OwnRequest`, 403) unless the tenant setting `Approvals.AllowSelfApproval` lists the flow. **An agent never decides** (`Approvals.AgentsCannotDecide`), whatever it is granted; an agent may submit for the user it acts for.
 6. **Decisions are append-only** (`IAppendOnly`) and unique per person and step. A decision commits the decision, the step change, the events and the e-mails in one unit of work.
-7. **E-mail goes through `IMailSender`** (the optional `mail` module; the kernel's fallback refuses quietly), keyed `approvals:<kind>:<request>:<step>:<n>:<person>` so a repeat of the job or a retry sends once, in the tenant's default language. Never put the request's `data`, a comment's author address or any address into an event, audit entry or log.
+7. **E-mail goes through `IMailSender`** (the optional `mail` module; the kernel's fallback refuses quietly), keyed `approvals:<kind>:<request>:<step>:<n>:<hash of request and person>` (the key holds no identifier of a person, hub ADR 0027) so a repeat of the job or a retry sends once, in the tenant's default language. Never put the request's `data`, a comment's author address or any address into an event, audit entry or log.
 8. **The job** `Approvals.Reminders.Run` runs per tenant every 15 minutes and handles each due step in a unit of work of its own; it must be safe to run twice.
 9. **Skip conditions** (`SkipWhen`) run once at submit on the request's `data`; they are code and are not in the snapshot (only `HasSkipCondition`).
 
