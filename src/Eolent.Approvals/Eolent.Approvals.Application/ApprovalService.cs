@@ -419,8 +419,14 @@ public sealed class ApprovalService(
         }
 
         var today = await TodayAsync(cancellationToken).ConfigureAwait(false);
-        var delegators = (await store.GetActiveDelegationsToAsync(caller.Id, today, cancellationToken).ConfigureAwait(false)).Select(static d => d.DelegatorId).Distinct().ToList();
-        return filter with { ParticipantOf = caller.Id, ViaDelegators = delegators };
+        var delegations = await store.GetActiveDelegationsToAsync(caller.Id, today, cancellationToken).ConfigureAwait(false);
+
+        // One scope per set of flows, so list visibility follows the same flow rule as the inbox and deciding (ApprovalDelegation.Covers).
+        var scopes = delegations
+            .GroupBy(static d => d.Flows is null ? string.Empty : string.Join(',', d.Flows.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal)))
+            .Select(static g => new DelegationScope(g.Key.Length == 0 ? null : [.. g.Key.Split(',')], [.. g.Select(static d => d.DelegatorId).Distinct()]))
+            .ToList();
+        return filter with { ParticipantOf = caller.Id, ViaDelegations = scopes };
     }
 
     /// <summary>A page of requests. Without <paramref name="mayReadAll"/> the requests the caller took part in are listed.</summary>
@@ -703,7 +709,7 @@ public sealed class ApprovalService(
         }
 
         var assignments = await store.GetAssignmentsAsync(request.Id, cancellationToken).ConfigureAwait(false);
-        if (assignments.Any(a => a.PrincipalId == person))
+        if (assignments.Any(a => a.PrincipalId == person) || (await store.GetDecisionsAsync(request.Id, cancellationToken).ConfigureAwait(false)).Any(d => d.DecidedBy == person))
         {
             return true;
         }

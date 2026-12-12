@@ -10,7 +10,10 @@ namespace Eolent.Approvals.Application;
 public sealed record RequestPosition(DateTimeOffset CreatedAt, Guid Id);
 
 /// <summary>What a list of requests is narrowed to; null means any.</summary>
-public sealed record RequestFilter(string? State, string? Flow, string? SubjectModule, string? SubjectEntityType, string? SubjectEntityId, Guid? RequestedBy, Guid? ParticipantOf = null, IReadOnlyList<Guid>? ViaDelegators = null);
+public sealed record RequestFilter(string? State, string? Flow, string? SubjectModule, string? SubjectEntityType, string? SubjectEntityId, Guid? RequestedBy, Guid? ParticipantOf = null, IReadOnlyList<DelegationScope>? ViaDelegations = null);
+
+/// <summary>The delegators whose assignments an active delegate may see, for the flows the delegation covers (all flows when <see cref="Flows"/> is null).</summary>
+public sealed record DelegationScope(IReadOnlyList<string>? Flows, IReadOnlyList<Guid> Delegators);
 
 /// <summary>A page of requests, newest first.</summary>
 public sealed record RequestPage(IReadOnlyList<ApprovalRequest> Items, bool HasMore);
