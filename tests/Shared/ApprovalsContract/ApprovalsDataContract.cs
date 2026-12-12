@@ -470,6 +470,39 @@ public abstract class ApprovalsDataContract
     }
 
     [Fact]
+    public async Task A_delegate_lists_only_the_requests_of_the_flows_the_delegation_covers()
+    {
+        await using var w = await NewWorldAsync();
+        w.As(Ann);
+        var request = await w.SubmitAsync("purchase-request", "pr-31");
+        var none = new RequestFilter(null, null, null, null, null, null);
+        var today = DateOnly.FromDateTime(w.Time.GetUtcNow().UtcDateTime);
+        Task<int> Count(Guid who)
+        {
+            w.As(who);
+            return w.InScopeAsync(async sp => (await sp.GetRequiredService<ApprovalService>().ListAsync(none, false, 50, null, CancellationToken.None)).Items.Count);
+        }
+
+        // Bob delegates for another flow only: Erin sees nothing of this one; the same delegation for this flow shows it.
+        w.As(Bob);
+        await w.InScopeAsync(async sp =>
+        {
+            await sp.GetRequiredService<ApprovalService>().DelegateAsync(Bob, Erin, today, today.AddDays(3), ["small-purchase"], CancellationToken.None);
+            return 0;
+        });
+        Assert.Equal(0, await Count(Erin));
+
+        w.As(Bob);
+        await w.InScopeAsync(async sp =>
+        {
+            await sp.GetRequiredService<ApprovalService>().DelegateAsync(Bob, Dave, today, today.AddDays(3), ["purchase-request"], CancellationToken.None);
+            return 0;
+        });
+        Assert.Equal(1, await Count(Dave));
+        Assert.Equal(request.Id, (await w.InScopeAsync(sp => sp.GetRequiredService<ApprovalService>().GetAsync(request.Id, false, CancellationToken.None))).Id);
+    }
+
+    [Fact]
     public async Task The_requester_can_withdraw_and_the_owning_module_can_cancel()
     {
         await using var w = await NewWorldAsync();

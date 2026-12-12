@@ -173,12 +173,22 @@ public sealed class EfApprovalStore(EolentDbContext context) : IApprovalStore
 
         if (f.ParticipantOf is { } person)
         {
-            var via = f.ViaDelegators ?? [];
             var assignments = Set<ApprovalAssignment>();
             var decisions = Set<ApprovalDecision>();
-            q = q.Where(r => r.RequestedBy == person
-                || assignments.Any(a => a.RequestId == r.Id && (a.PrincipalId == person || via.Contains(a.PrincipalId)))
-                || decisions.Any(d => d.RequestId == r.Id && d.DecidedBy == person));
+            var all = q;
+            var ids = all.Where(r => r.RequestedBy == person
+                    || assignments.Any(a => a.RequestId == r.Id && a.PrincipalId == person)
+                    || decisions.Any(d => d.RequestId == r.Id && d.DecidedBy == person))
+                .Select(static r => r.Id);
+            foreach (var scope in f.ViaDelegations ?? [])
+            {
+                var delegators = scope.Delegators;
+                var flows = scope.Flows;
+                var covered = flows is null ? all : all.Where(r => flows.Contains(r.Flow));
+                ids = ids.Union(covered.Where(r => assignments.Any(a => a.RequestId == r.Id && delegators.Contains(a.PrincipalId))).Select(static r => r.Id));
+            }
+
+            q = q.Where(r => ids.Contains(r.Id));
         }
 
         return q;
