@@ -3,7 +3,7 @@
 Everything is built and merged without a release; no package, tag or prerelease was published anywhere.
 
 ## Release steps (in this order)
-1. Release the kernel (eolent-dotnet) with `Eolent.Mail` and `IPrincipalDirectory`; version V.
+1. Release the kernel (the Eolent kernel repository) with `Eolent.Mail` and `IPrincipalDirectory`; version V.
 2. eolent-approvals-dotnet, per docs/before-release.md: set `EolentKernelVersion` to V; delete the `kernel-dev` source in `nuget.config`, `build/kernel-from-source.sh`, `.github/actions/kernel-from-source/`, the steps that use it and `KERNEL_REF` in ci.yml; set `<Version>` and module.json `version` to V; remove `packages.lock.json` from `.gitignore`, restore with `dotnet restore --force-evaluate`, commit the lock files and put `--locked-mode` back; add the `versionRange`s in module.json; move CHANGELOG Unreleased into V; set `HUB_REF` of the requirements job to the hub commit with the PRD.
 3. Make eolent-approvals-dotnet public, create the ruleset (`gh api -X POST repos/eolent/eolent-approvals-dotnet/rulesets --input docs/main-protection.ruleset.json`), enable the `release` environment and `PUBLISH_ENABLED`, tag.
 4. The React package: refresh and generate its API types from the released module's OpenAPI file, set its package version, raise the kit dependencies, update the CHANGELOG, then publish it following its own release notes.
