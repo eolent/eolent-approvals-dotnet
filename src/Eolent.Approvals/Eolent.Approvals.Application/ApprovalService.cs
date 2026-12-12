@@ -130,10 +130,21 @@ public sealed class ApprovalService(
         }
         catch (UniqueViolationException)
         {
-            // The race lost: the winner is already committed, so report its real id.
-            var subject = request.Subject;
-            var winner = await store.FindPendingAsync(ApprovalRequest.MarkerFor(request.Flow, subject.Module, subject.EntityType, subject.EntityId), cancellationToken).ConfigureAwait(false);
-            throw EolentException.Of(ApprovalErrors.AlreadyPending, 409, ("requestId", winner?.Id ?? Guid.Empty));
+            // The race lost: say which request won when it can be read, and leave the id out rather than invent one.
+            Guid? winner = null;
+            try
+            {
+                var subject = request.Subject;
+                winner = (await store.FindPendingAsync(ApprovalRequest.MarkerFor(request.Flow, subject.Module, subject.EntityType, subject.EntityId), cancellationToken).ConfigureAwait(false))?.Id;
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                // The context may be unusable after the failed save; the 409 stands without the id.
+            }
+
+            throw winner is { } id
+                ? EolentException.Of(ApprovalErrors.AlreadyPending, 409, ("requestId", id))
+                : EolentException.Of(ApprovalErrors.AlreadyPending, 409);
         }
 
         return view;
