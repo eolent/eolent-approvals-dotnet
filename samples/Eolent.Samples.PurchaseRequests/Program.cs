@@ -103,7 +103,7 @@ app.MapPost("/demo/purchase-requests", async (HttpContext context, PurchaseReque
 
     var item = new PurchaseItem(Guid.CreateVersion7(), body.Title.Trim(), body.Amount);
     var view = await approvals.SubmitAsync(
-        new SubmitApproval(Sample.Flow().Name, new ApprovalSubject("purchasing", "PurchaseRequest", item.Id.ToString(), $"{item.Title}, {item.Amount} EUR", "/purchase-requests/" + item.Id), JsonSerializer.SerializeToElement(new { amount = item.Amount }), item.Id.ToString()),
+        new SubmitApproval(Sample.FlowName, new ApprovalSubject("purchasing", "PurchaseRequest", item.Id.ToString(), $"{item.Title}, {item.Amount} EUR", "/purchase-requests/" + item.Id), JsonSerializer.SerializeToElement(new { amount = item.Amount }), item.Id.ToString()),
         context.RequestAborted);
     await unit.CommitAsync(context.RequestAborted);
 
@@ -218,7 +218,9 @@ namespace Eolent.Samples.PurchaseRequests
         };
 
         /// <summary>The flow: the budget owner decides within a working day (a reminder is due at once, so a sample run shows one), finance decides above 500 EUR, the director is the fallback.</summary>
-        public static ApprovalFlow Flow() => new("purchase-request", 1,
+        public const string FlowName = "purchase-request";
+
+        public static ApprovalFlow Flow() => new(FlowName, 1,
         [
             new ApprovalStepDefinition("Budget owner", StepApprovers.OfRoles("Budget owner"), DeadlineWorkingDays: 1, RemindBefore: TimeSpan.FromDays(30), RemindEvery: TimeSpan.FromDays(1), Escalation: StepApprovers.OfRoles("Director")),
             new ApprovalStepDefinition("Finance", StepApprovers.OfRoles("Finance"), ApproverRule.Any, SkipWhen: static data => data.TryGetProperty("amount", out var amount) && amount.GetDecimal() <= 500m),

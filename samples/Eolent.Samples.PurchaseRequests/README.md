@@ -9,7 +9,7 @@ What it shows:
 - the application learning the outcome from the events `approvals.request.approved` and `approvals.request.rejected` (`PurchaseOutcomeSubscriber`), never from the tables of Approvals;
 - the kernel's outgoing e-mail (ADR 0027) through a local mail catcher.
 
-**Not for production.** The people come from the identity module's development seed, the tokens from the test issuer (`GET /demo/tokens`), and the purchase requests live in memory.
+**Not for production.** The people come from the identity module's development seed, the tokens from the test issuer (`GET /demo/tokens`), and the purchase requests live in memory: a restart loses them while the approvals stay in the database, and `GET /demo/purchase-requests` lists every request to any signed-in person (a real module scopes the list). `GET /demo/tokens` hands out the tokens of every sample person without authentication, which is why the host starts only in Development.
 
 ## Run it
 
