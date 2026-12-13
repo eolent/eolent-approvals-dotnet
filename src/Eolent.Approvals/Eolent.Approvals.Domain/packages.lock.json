@@ -5,8 +5,8 @@
       "Eolent.Architecture": {
         "type": "Direct",
         "requested": "[0.2.0-alpha.9, )",
-        "resolved": "0.2.0-alpha.9.dev",
-        "contentHash": "qmh5gFPIGGQLt+CRz6n5bZOpnt1Zo7qnJy8mzPDTb7m7kKZaHy0kLylcUvtwt8z+nK5mD4H/ROTa2d8mQuCpmg==",
+        "resolved": "0.2.0-alpha.9",
+        "contentHash": "ITT3RUQUl1Kz9Y+DQoVcAvCnWG5ch1nMB5NJ73yAp7gRqelLRvfLlK2oLike0X5veVMj/PAkDwhfDVEdf1HRmQ==",
         "dependencies": {
           "Microsoft.CodeAnalysis.BannedApiAnalyzers": "5.6.0"
         }
@@ -14,8 +14,8 @@
       "Eolent.Kernel": {
         "type": "Direct",
         "requested": "[0.2.0-alpha.9, )",
-        "resolved": "0.2.0-alpha.9.dev",
-        "contentHash": "emBb9BptT3gKV0Fw5CsZTV4ZAfuOBegvelTMjOAv6g55SzxV5mXdtnv062sUHSCndLZRMCx0aXpTPNg2MzTHSA==",
+        "resolved": "0.2.0-alpha.9",
+        "contentHash": "8lTuo6sczTuvV1xgNlvYsf8NLWzu6/6HCzYUWdrQ1DhNgcdS2RJddQbXkOYsG1JDdgLi6LACsLBU8EUtX1Yq4g==",
         "dependencies": {
           "Cronos": "0.13.0",
           "LateApexEarlySpeed.Json.Schema": "5.0.0",

@@ -5,8 +5,8 @@
       "Eolent.Architecture": {
         "type": "Direct",
         "requested": "[0.2.0-alpha.9, )",
-        "resolved": "0.2.0-alpha.9.dev",
-        "contentHash": "qmh5gFPIGGQLt+CRz6n5bZOpnt1Zo7qnJy8mzPDTb7m7kKZaHy0kLylcUvtwt8z+nK5mD4H/ROTa2d8mQuCpmg==",
+        "resolved": "0.2.0-alpha.9",
+        "contentHash": "ITT3RUQUl1Kz9Y+DQoVcAvCnWG5ch1nMB5NJ73yAp7gRqelLRvfLlK2oLike0X5veVMj/PAkDwhfDVEdf1HRmQ==",
         "dependencies": {
           "Microsoft.CodeAnalysis.BannedApiAnalyzers": "5.6.0"
         }
