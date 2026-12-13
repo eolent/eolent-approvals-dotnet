@@ -6,9 +6,8 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <!-- TEMPORARY (docs/before-release.md): the kernel is built from source at a pinned commit (KERNEL_REF in .github/workflows/ci.yml, build/kernel-from-source.sh) and packed
-         at this version into build/kernel-feed. At the release: set this to the released kernel version and remove the kernel-dev source of nuget.config. -->
-    <EolentKernelVersion Condition="'$(EolentKernelVersion)' == ''">0.2.0-alpha.9.dev</EolentKernelVersion>
+    <!-- The kernel version every Eolent.* package below is taken from (hub ADR 0013: an add-on depends on released kernel packages). -->
+    <EolentKernelVersion Condition="'$(EolentKernelVersion)' == ''">0.2.0-alpha.9</EolentKernelVersion>
   </PropertyGroup>
 
   <ItemGroup>

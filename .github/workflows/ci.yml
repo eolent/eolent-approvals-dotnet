@@ -8,10 +8,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # TEMPORARY (docs/before-release.md): the commit of eolent/eolent-dotnet that the kernel is packed from.
-  KERNEL_REF: d8dcb9166a909f1737b08e397fae82ac960e496c  # TEMPORARY: a main commit with the mail module and IPrincipalDirectory
-
 concurrency:
   # A new push to a pull request cancels the run of the commit it replaces; runs on main are never cancelled.
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -26,11 +22,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      # TEMPORARY (docs/before-release.md): the kernel from source.
-      - uses: ./.github/actions/kernel-from-source
-        with:
-          ref: ${{ env.KERNEL_REF }}
-      - run: dotnet restore
+      - run: dotnet restore --locked-mode
       - run: dotnet build --no-restore -c Release
       # The module's tests and the architecture rules. Tests marked [Trait("Category", "Database")] need a real database and run in the data jobs below.
       - run: dotnet test --no-build -c Release --filter "Category!=Database"
@@ -56,11 +48,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      # TEMPORARY (docs/before-release.md): the kernel from source.
-      - uses: ./.github/actions/kernel-from-source
-        with:
-          ref: ${{ env.KERNEL_REF }}
-      - run: dotnet restore
+      - run: dotnet restore --locked-mode
       - name: Whitespace and usings
         run: dotnet format whitespace Eolent.Approvals.sln --no-restore --verify-no-changes
       - name: Code style and naming
@@ -78,11 +66,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      # TEMPORARY (docs/before-release.md): the kernel from source.
-      - uses: ./.github/actions/kernel-from-source
-        with:
-          ref: ${{ env.KERNEL_REF }}
-      - run: dotnet restore
+      - run: dotnet restore --locked-mode
       - run: dotnet build --no-restore -c Release
       - name: The data contract on a real ${{ matrix.database }} (Docker, Testcontainers)
         run: dotnet test --no-build -c Release --filter "Database=${{ matrix.database }}"
@@ -95,12 +79,8 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      # TEMPORARY (docs/before-release.md): the kernel from source.
-      - uses: ./.github/actions/kernel-from-source
-        with:
-          ref: ${{ env.KERNEL_REF }}
       - run: dotnet tool restore
-      - run: dotnet restore
+      - run: dotnet restore --locked-mode
       - name: Check dependency licences against ADR 0005
         run: >
           dotnet nuget-license
