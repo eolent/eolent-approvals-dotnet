@@ -4,7 +4,7 @@ The **Approvals** add-on module of [Eolent](https://github.com/eolent/eolent): a
 
 It is an add-on, not part of the kernel: its own repository, the version of the kernel it is released with, and the packages of the kernel (`Eolent.Kernel*`, `Eolent.Identity`, `Eolent.Jobs`, `Eolent.Mail`) as dependencies. The specification is the hub's [PRD](https://github.com/eolent/eolent/blob/main/docs/prd/approvals.md) and [ERD](https://github.com/eolent/eolent/blob/main/docs/erd/approvals.md).
 
-> **Status: not released.** This repository is private and builds the kernel from source until the kernel release that has the mail module is on nuget.org. [docs/before-release.md](docs/before-release.md) says exactly what to change at the release.
+> **Status: alpha.** Version `0.2.0-alpha.9`, released with the Eolent kernel of the same version (hub ADR 0013). Alpha means the API may still change; see the [changelog](CHANGELOG.md).
 
 ## Use it in an application
 
@@ -31,7 +31,6 @@ React on `approvals.request.approved` and `approvals.request.rejected` (see the 
 ## Develop
 
 ```bash
-build/kernel-from-source.sh <path to a checkout of eolent-dotnet with the mail module>   # TEMPORARY, see docs/before-release.md
 dotnet restore && dotnet build && dotnet test --filter "Category!=Database"
 ```
 

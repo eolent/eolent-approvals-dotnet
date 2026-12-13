@@ -7,19 +7,19 @@
   "dependencies": [
     {
       "name": "identity",
-      "versionRange": ">=0.2.0-alpha.1 <0.3.0"
+      "versionRange": ">=0.2.0-alpha.9 <0.3.0"
     },
     {
       "name": "settings",
-      "versionRange": ">=0.2.0-alpha.1 <0.3.0"
+      "versionRange": ">=0.2.0-alpha.9 <0.3.0"
     },
     {
       "name": "jobs",
-      "versionRange": ">=0.2.0-alpha.1 <0.3.0"
+      "versionRange": ">=0.2.0-alpha.9 <0.3.0"
     },
     {
       "name": "mail",
-      "versionRange": ">=0.2.0-alpha.1 <0.3.0",
+      "versionRange": ">=0.2.0-alpha.9 <0.3.0",
       "optional": true
     }
   ],
