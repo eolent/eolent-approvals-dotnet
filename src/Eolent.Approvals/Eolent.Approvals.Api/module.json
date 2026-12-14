@@ -250,7 +250,7 @@
       "operationId": "approvalsDelegationsCreate",
       "method": "POST",
       "path": "/api/v1/approvals/delegations",
-      "description": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission).",
+      "description": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission). Answers 422 when the delegation is not valid.",
       "tenancy": "tenantScoped",
       "entity": "ApprovalDelegation"
     },

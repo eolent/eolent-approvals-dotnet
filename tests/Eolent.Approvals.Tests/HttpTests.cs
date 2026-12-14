@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace Eolent.Approvals.Tests;
@@ -70,5 +71,37 @@ public sealed class HttpTests
         var flow = Assert.Single(flows.GetProperty("items").EnumerateArray());
         Assert.Equal("purchase-request", flow.GetProperty("name").GetString());
         Assert.Equal(["Budget owner", "Finance"], flow.GetProperty("steps").EnumerateArray().Select(static s => s.GetProperty("name").GetString()!).ToArray());
+    }
+
+    private static async Task<HttpResponseMessage> PostWithKeyAsync(HttpClient client, string path, object body, string key)
+    {
+        using var message = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative)) { Content = ApprovalsHost.Json(body) };
+        message.Headers.Add("Idempotency-Key", key);
+        return await client.SendAsync(message);
+    }
+
+    [Fact]
+    [Trait("requirement", "X1")]
+    public async Task Deciding_twice_with_the_same_key_answers_the_first_answer_and_another_key_is_refused()
+    {
+        await using var host = new ApprovalsHost();
+        var created = await host.Client(ApprovalsHost.Ann).PostAsync(new Uri("/api/v1/approvals/requests", UriKind.Relative), ApprovalsHost.Json(Submit("pr-4")));
+        var id = (await ApprovalsHost.ReadAsync(created)).GetProperty("id").GetGuid();
+        var path = $"/api/v1/approvals/requests/{id}/actions/decide";
+        var bob = host.Client(ApprovalsHost.Bob);
+        var body = new { step = 0, outcome = "approve" };
+
+        var first = await PostWithKeyAsync(bob, path, body, "decide-1");
+        var repeat = await PostWithKeyAsync(bob, path, body, "decide-1");
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, repeat.StatusCode);
+        Assert.Equal(await first.Content.ReadAsStringAsync(), await repeat.Content.ReadAsStringAsync());
+
+        var other = await PostWithKeyAsync(bob, path, body, "decide-2");
+        Assert.Equal(HttpStatusCode.Conflict, other.StatusCode);
+
+        // The same key with another body is not a repeat: it is refused, and nothing is decided twice.
+        var changed = await PostWithKeyAsync(bob, path, new { step = 0, outcome = "approve", comment = "other" }, "decide-1");
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, changed.StatusCode);
     }
 }

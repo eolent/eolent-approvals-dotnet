@@ -14,7 +14,6 @@ Everything is built and merged without a release; no package, tag or prerelease 
 - People are shown by id (the API returns ids only).
 - Withdraw needs the host to pass `currentUserId`.
 - No menu count badge.
-- No Idempotency-Key on decide/withdraw (the golden file declares it on submit only).
 
 ## Not verified
 - The React screens were checked by hand against the purchase-request sample; there is no browser test suite yet.

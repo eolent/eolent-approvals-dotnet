@@ -3,6 +3,10 @@
 Every released version of the `Eolent.Approvals*` packages, newest first. 
 ## Unreleased
 
+### Fixed
+
+- Deciding a step, withdrawing a request and creating a delegation take an `Idempotency-Key` as the Approvals PRD (X1) says: a repeat with the same key returns the first answer (a second click on Approve no longer answers `409`), and the same key with another body is refused with `422`. Only submitting took it before. A request without a key behaves as before (the header is optional). The golden OpenAPI description lists the header, and `422` and `503`, on the three operations (the `422` entry of the delegation create says the key conflict; the invalid delegation is in the operation's description).
+
 ## 0.2.0-alpha.9 (the first release)
 
 The Approvals add-on module: approval flows of one to ten steps for records of other modules, approvers by role or named user, any-of or all-of steps, four-eyes, deadlines in working days with reminders and a fallback, delegation while away, and an e-mail to the people who have to decide (through the kernel's mail module, hub ADR 0027). Released with the kernel at the same version (hub ADR 0013).
