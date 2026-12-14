@@ -92,12 +92,14 @@ public static class ApprovalsEndpoints
         endpoints.MapPost("/api/v1/approvals/requests/{requestId}/actions/decide", (Func<string, HttpContext, ApprovalService, Task<IResult>>)DecideAsync)
             .RequireAuthenticatedCaller()
             .EolentOperation(Module, "approvalsRequestsDecide", Tenancy.TenantScoped, "ApprovalRequest", "Approve or reject the current step as the calling person. Answers 403 for an agent, for the requester (four-eyes) and for anyone who is not an approver; 409 when the step is no longer the current one.")
+            .Idempotent()
             .Accepts<DecideRequest>("application/json")
             .ProducesProblem(StatusCodes.Status409Conflict)
             .Produces<ApprovalRequestView>(StatusCodes.Status200OK);
         endpoints.MapPost("/api/v1/approvals/requests/{requestId}/actions/withdraw", (Func<string, HttpContext, ApprovalService, Task<IResult>>)WithdrawAsync)
             .RequireAuthenticatedCaller()
             .EolentOperation(Module, "approvalsRequestsWithdraw", Tenancy.TenantScoped, "ApprovalRequest", "The requester takes a pending request back. Answers 409 when it is final.")
+            .Idempotent()
             .ProducesProblem(StatusCodes.Status409Conflict)
             .Produces(StatusCodes.Status204NoContent);
         endpoints.MapGet("/api/v1/approvals/inbox", (Func<HttpContext, ApprovalService, Task<IResult>>)InboxAsync)
@@ -111,6 +113,7 @@ public static class ApprovalsEndpoints
         endpoints.MapPost("/api/v1/approvals/delegations", (Func<HttpContext, ApprovalService, IPermissionChecker, ICallerAccessor, Task<IResult>>)CreateDelegationAsync)
             .RequireAuthenticatedCaller()
             .EolentOperation(Module, "approvalsDelegationsCreate", Tenancy.TenantScoped, "ApprovalDelegation", "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission).")
+            .Idempotent()
             .Accepts<CreateDelegationBody>("application/json")
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .Produces<DelegationResponse>(StatusCodes.Status201Created);
