@@ -5,7 +5,7 @@ Every released version of the `Eolent.Approvals*` packages, newest first.
 
 ### Fixed
 
-- Deciding a step, withdrawing a request and creating a delegation take an `Idempotency-Key` as the Approvals PRD (X1) says: a repeat with the same key returns the first answer (a second click on Approve no longer answers `409`), and the same key with another body is refused with `422`. Only submitting took it before. The golden OpenAPI description lists the header, and `422` and `503`, on the three operations.
+- Deciding a step, withdrawing a request and creating a delegation take an `Idempotency-Key` as the Approvals PRD (X1) says: a repeat with the same key returns the first answer (a second click on Approve no longer answers `409`), and the same key with another body is refused with `422`. Only submitting took it before. The golden OpenAPI description lists the header, and `422` and `503`, on the three operations (the `422` entry of the delegation create says the key conflict; the invalid delegation is in the operation's description).
 
 ## 0.2.0-alpha.9 (the first release)
 

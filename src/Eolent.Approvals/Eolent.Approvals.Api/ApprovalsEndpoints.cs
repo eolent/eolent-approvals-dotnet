@@ -112,7 +112,7 @@ public static class ApprovalsEndpoints
             .Produces<DelegationListResponse>(StatusCodes.Status200OK);
         endpoints.MapPost("/api/v1/approvals/delegations", (Func<HttpContext, ApprovalService, IPermissionChecker, ICallerAccessor, Task<IResult>>)CreateDelegationAsync)
             .RequireAuthenticatedCaller()
-            .EolentOperation(Module, "approvalsDelegationsCreate", Tenancy.TenantScoped, "ApprovalDelegation", "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission).")
+            .EolentOperation(Module, "approvalsDelegationsCreate", Tenancy.TenantScoped, "ApprovalDelegation", "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission). Answers 422 when the delegation is not valid.")
             .Idempotent()
             .Accepts<CreateDelegationBody>("application/json")
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)

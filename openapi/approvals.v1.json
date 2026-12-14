@@ -121,7 +121,7 @@
         "tags": [
           "approvals"
         ],
-        "summary": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission).",
+        "summary": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission). Answers 422 when the delegation is not valid.",
         "x-eolent-tenancy": "tenantScoped",
         "security": [
           {
@@ -190,7 +190,7 @@
         },
         "responses": {
           "201": {
-            "description": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission).",
+            "description": "Let another person decide for the calling person from a day to a day (for another delegator with the manage permission). Answers 422 when the delegation is not valid.",
             "content": {
               "application/json": {
                 "schema": {

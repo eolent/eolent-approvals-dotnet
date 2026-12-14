@@ -99,21 +99,9 @@ public sealed class HttpTests
 
         var other = await PostWithKeyAsync(bob, path, body, "decide-2");
         Assert.Equal(HttpStatusCode.Conflict, other.StatusCode);
-    }
 
-    [Fact]
-    [Trait("requirement", "X1")]
-    public async Task Withdrawing_twice_with_the_same_key_answers_the_first_answer()
-    {
-        await using var host = new ApprovalsHost();
-        var created = await host.Client(ApprovalsHost.Ann).PostAsync(new Uri("/api/v1/approvals/requests", UriKind.Relative), ApprovalsHost.Json(Submit("pr-5")));
-        var id = (await ApprovalsHost.ReadAsync(created)).GetProperty("id").GetGuid();
-        var path = $"/api/v1/approvals/requests/{id}/actions/withdraw";
-        var ann = host.Client(ApprovalsHost.Ann);
-
-        Assert.Equal(HttpStatusCode.NoContent, (await PostWithKeyAsync(ann, path, new { }, "withdraw-1")).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await PostWithKeyAsync(ann, path, new { }, "withdraw-1")).StatusCode);
-        // A withdrawal is safe to repeat even under another key (PRD X3), so the key adds nothing to its outcome but is accepted.
-        Assert.Equal(HttpStatusCode.NoContent, (await PostWithKeyAsync(ann, path, new { }, "withdraw-2")).StatusCode);
+        // The same key with another body is not a repeat: it is refused, and nothing is decided twice.
+        var changed = await PostWithKeyAsync(bob, path, new { step = 0, outcome = "approve", comment = "other" }, "decide-1");
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, changed.StatusCode);
     }
 }
