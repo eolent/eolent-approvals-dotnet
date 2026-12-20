@@ -4,7 +4,7 @@ The **Approvals** add-on module of [Eolent](https://github.com/eolent/eolent): a
 
 It is an add-on, not part of the kernel: its own repository, the version of the kernel it is released with, and the packages of the kernel (`Eolent.Kernel*`, `Eolent.Identity`, `Eolent.Jobs`, `Eolent.Mail`) as dependencies. The specification is the hub's [PRD](https://github.com/eolent/eolent/blob/main/docs/prd/approvals.md) and [ERD](https://github.com/eolent/eolent/blob/main/docs/erd/approvals.md).
 
-> **Status: alpha.** Version `0.2.0-alpha.9`, released with the Eolent kernel of the same version (hub ADR 0013). Alpha means the API may still change; see the [changelog](CHANGELOG.md).
+> **Status: alpha.** Version `0.2.0-alpha.13`, released with the Eolent kernel of the same version (hub ADR 0013). Alpha means the API may still change; see the [changelog](CHANGELOG.md).
 
 ## Use it in an application
 
