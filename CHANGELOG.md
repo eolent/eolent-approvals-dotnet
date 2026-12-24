@@ -3,6 +3,14 @@
 Every released version of the `Eolent.Approvals*` packages, newest first. 
 ## Unreleased
 
+## 0.2.0-alpha.15
+
+**Upgrade from `0.2.0-alpha.13`:** this version needs the kernel `0.2.0-alpha.15` (it is built on it, `EolentKernelVersion`). Raise the kernel (`EolentVersion` in an application made with `dotnet new eolent-saas`) and `Eolent.Approvals` to `0.2.0-alpha.15` in `Directory.Packages.props`, then restore. There is no schema change in the module. One version for all of Eolent (hub ADR 0024): released with the kernel and the React implementation at the same version.
+
+### Fixed
+
+- The golden OpenAPI description gives each declared error response its own description (`WithResponseDescription` of the kernel) instead of the summary of the operation: `409` and `422` of submitting a request, `409` of deciding and of withdrawing, `422` of creating a delegation. The behaviour of the endpoints does not change.
+
 ## 0.2.0-alpha.13
 
 **Upgrade from `0.2.0-alpha.9`:** this version needs the kernel `0.2.0-alpha.13` (it is built on it, `EolentKernelVersion`). Raise the kernel (`EolentVersion` in an application made with `dotnet new eolent-saas`) and `Eolent.Approvals` to `0.2.0-alpha.13` in `Directory.Packages.props`, then restore. There is no schema change in the module. One version for all of Eolent (hub ADR 0024): released with the kernel and the React implementation at the same version.

@@ -253,16 +253,6 @@
               }
             }
           },
-          "422": {
-            "description": "The Idempotency-Key was used with a different request.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "503": {
             "description": "A request with the same Idempotency-Key is still being processed, or the service is unavailable; retry after the number of seconds in the Retry-After header.",
             "content": {
@@ -285,6 +275,16 @@
           },
           "403": {
             "description": "The caller lacks the permission, the feature is off, or the tenant is suspended or does not match.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Answers 422 when the delegation is not valid. Also answered when the Idempotency-Key was used with a different request.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1234,16 +1234,6 @@
               }
             }
           },
-          "422": {
-            "description": "The Idempotency-Key was used with a different request.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "503": {
             "description": "A request with the same Idempotency-Key is still being processed, or the service is unavailable; retry after the number of seconds in the Retry-After header.",
             "content": {
@@ -1275,7 +1265,17 @@
             }
           },
           "409": {
-            "description": "Start an approval request for a record. Answers 409 when the record already has a pending request of the flow and 422 when a step has nobody to decide.",
+            "description": "Answers 409 when the record already has a pending request of the flow.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Answers 422 when a step has nobody to decide. Also answered when the Idempotency-Key was used with a different request.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1857,7 +1857,7 @@
             }
           },
           "409": {
-            "description": "Approve or reject the current step as the calling person. Answers 403 for an agent, for the requester (four-eyes) and for anyone who is not an approver; 409 when the step is no longer the current one.",
+            "description": "Answers 409 when the step is no longer the current one.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1968,7 +1968,7 @@
             }
           },
           "409": {
-            "description": "The requester takes a pending request back. Answers 409 when it is final.",
+            "description": "Answers 409 when the request is final.",
             "content": {
               "application/problem+json": {
                 "schema": {
