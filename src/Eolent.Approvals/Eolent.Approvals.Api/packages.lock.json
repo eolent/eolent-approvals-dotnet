@@ -220,8 +220,8 @@
       "eolent.approvals.application": {
         "type": "Project",
         "dependencies": {
-          "Eolent.Approvals.Contracts": "[0.2.0-alpha.13, )",
-          "Eolent.Approvals.Domain": "[0.2.0-alpha.13, )",
+          "Eolent.Approvals.Contracts": "[0.2.0-alpha.15, )",
+          "Eolent.Approvals.Domain": "[0.2.0-alpha.15, )",
           "Eolent.Identity.Contracts": "[0.2.0-alpha.15, )",
           "Eolent.Kernel": "[0.2.0-alpha.15, )",
           "Eolent.Kernel.Validation": "[0.2.0-alpha.15, )"
@@ -239,9 +239,9 @@
       "eolent.approvals.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Eolent.Approvals.Application": "[0.2.0-alpha.13, )",
-          "Eolent.Approvals.Contracts": "[0.2.0-alpha.13, )",
-          "Eolent.Approvals.Domain": "[0.2.0-alpha.13, )",
+          "Eolent.Approvals.Application": "[0.2.0-alpha.15, )",
+          "Eolent.Approvals.Contracts": "[0.2.0-alpha.15, )",
+          "Eolent.Approvals.Domain": "[0.2.0-alpha.15, )",
           "Eolent.Kernel.Data": "[0.2.0-alpha.15, )"
         }
       },

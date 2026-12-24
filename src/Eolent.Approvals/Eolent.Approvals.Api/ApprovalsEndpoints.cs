@@ -84,6 +84,8 @@ public static class ApprovalsEndpoints
             .Accepts<SubmitRequestBody>("application/json")
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .WithResponseDescription(StatusCodes.Status409Conflict, "Answers 409 when the record already has a pending request of the flow.")
+            .WithResponseDescription(StatusCodes.Status422UnprocessableEntity, "Answers 422 when a step has nobody to decide.")
             .Produces<ApprovalRequestView>(StatusCodes.Status201Created);
         endpoints.MapGet("/api/v1/approvals/requests/{requestId}", (Func<string, HttpContext, ApprovalService, IPermissionChecker, ICallerAccessor, Task<IResult>>)GetAsync)
             .RequireAuthenticatedCaller()
@@ -95,12 +97,14 @@ public static class ApprovalsEndpoints
             .Idempotent()
             .Accepts<DecideRequest>("application/json")
             .ProducesProblem(StatusCodes.Status409Conflict)
+            .WithResponseDescription(StatusCodes.Status409Conflict, "Answers 409 when the step is no longer the current one.")
             .Produces<ApprovalRequestView>(StatusCodes.Status200OK);
         endpoints.MapPost("/api/v1/approvals/requests/{requestId}/actions/withdraw", (Func<string, HttpContext, ApprovalService, Task<IResult>>)WithdrawAsync)
             .RequireAuthenticatedCaller()
             .EolentOperation(Module, "approvalsRequestsWithdraw", Tenancy.TenantScoped, "ApprovalRequest", "The requester takes a pending request back. Answers 409 when it is final.")
             .Idempotent()
             .ProducesProblem(StatusCodes.Status409Conflict)
+            .WithResponseDescription(StatusCodes.Status409Conflict, "Answers 409 when the request is final.")
             .Produces(StatusCodes.Status204NoContent);
         endpoints.MapGet("/api/v1/approvals/inbox", (Func<HttpContext, ApprovalService, Task<IResult>>)InboxAsync)
             .RequireAuthenticatedCaller()
@@ -116,6 +120,7 @@ public static class ApprovalsEndpoints
             .Idempotent()
             .Accepts<CreateDelegationBody>("application/json")
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .WithResponseDescription(StatusCodes.Status422UnprocessableEntity, "Answers 422 when the delegation is not valid.")
             .Produces<DelegationResponse>(StatusCodes.Status201Created);
         endpoints.MapDelete("/api/v1/approvals/delegations/{delegationId}", (Func<string, HttpContext, ApprovalService, IPermissionChecker, ICallerAccessor, Task<IResult>>)RemoveDelegationAsync)
             .RequireAuthenticatedCaller()
