@@ -21,5 +21,14 @@
   "Approvals.AgentsCannotDecide.Title": "Agent nemůže rozhodovat",
   "Approvals.Requests.NotPending.Title": "Žádost je uzavřená",
   "Approvals.Flows.Unknown.Title": "Takový postup neexistuje",
-  "Approvals.Delegations.Invalid.Title": "Zástup není platný"
+  "Approvals.Delegations.Invalid.Title": "Zástup není platný",
+  "Approvals.Requests.AlreadyPending.Detail": "Žádost o schválení tohoto postupu pro záznam už čeká na rozhodnutí.",
+  "Approvals.Requests.NoApprover.Detail": "Krok {step} nemá schvalovatele. Požádejte administrátora, aby přiřadil roli nebo jmenované uživatele.",
+  "Approvals.Requests.StepChanged.Detail": "Někdo tento krok mezitím rozhodl. Načtěte žádost znovu.",
+  "Approvals.Requests.AlreadyDecided.Detail": "O tomto kroku jste už rozhodl(a).",
+  "Approvals.Requests.OwnRequest.Detail": "O žádosti, kterou jste podal(a), musí rozhodnout jiná osoba.",
+  "Approvals.AgentsCannotDecide.Detail": "Schvalovat nebo zamítat může jen člověk.",
+  "Approvals.Requests.NotPending.Detail": "O žádosti už bylo rozhodnuto, nebo byla stažena či zrušena.",
+  "Approvals.Flows.Unknown.Detail": "Postup s názvem {flow} neexistuje.",
+  "Approvals.Delegations.Invalid.Detail": "Jako zástupce vyberte jiného aktivního uživatele."
 }
