@@ -4,21 +4,21 @@
     "net10.0": {
       "Eolent.Architecture": {
         "type": "Direct",
-        "requested": "[0.2.0-alpha.15, )",
-        "resolved": "0.2.0-alpha.15",
-        "contentHash": "GF0fIli6hTgLSQq8uV1mGQFJr1lKkNwzpWACoqvbLLcUC7eSRdMlbJIlfmKewFD/8z90eBcFqq1jstgb/vdjKA==",
+        "requested": "[0.2.0-alpha.16, )",
+        "resolved": "0.2.0-alpha.16",
+        "contentHash": "7xns7ipOFV6cH2e9i7+U1F3W78RsjM60gOb40HD5yFgOuEd9JXcOUPTtyP+8xprEN13qZ99ilEcovuUx5qjrCw==",
         "dependencies": {
           "Microsoft.CodeAnalysis.BannedApiAnalyzers": "5.6.0"
         }
       },
       "Eolent.Kernel.Data": {
         "type": "Direct",
-        "requested": "[0.2.0-alpha.15, )",
-        "resolved": "0.2.0-alpha.15",
-        "contentHash": "EA/k0sPfpJYfm9LedGf6wsMkLhMCsmoyucIoeayAmeFluqjtTDODRGqPOCVRCkvvzifUHMwbhSYTT4jB+FgpIg==",
+        "requested": "[0.2.0-alpha.16, )",
+        "resolved": "0.2.0-alpha.16",
+        "contentHash": "IP/Ug5uVp3wunQDtfFNCAzgFjHb2LVa8DQaUpmgXftkpJsOzHZjRa1YlPhhqloWxoHkjE2DNSt8CwmTpHn0JpQ==",
         "dependencies": {
           "Cronos": "0.13.0",
-          "Eolent.Kernel": "0.2.0-alpha.15",
+          "Eolent.Kernel": "0.2.0-alpha.16",
           "LateApexEarlySpeed.Json.Schema": "5.0.1",
           "MessageFormat": "8.0.0",
           "Microsoft.EntityFrameworkCore": "10.0.16",
@@ -269,11 +269,11 @@
       "eolent.approvals.application": {
         "type": "Project",
         "dependencies": {
-          "Eolent.Approvals.Contracts": "[0.2.0-alpha.15, )",
-          "Eolent.Approvals.Domain": "[0.2.0-alpha.15, )",
-          "Eolent.Identity.Contracts": "[0.2.0-alpha.15, )",
-          "Eolent.Kernel": "[0.2.0-alpha.15, )",
-          "Eolent.Kernel.Validation": "[0.2.0-alpha.15, )"
+          "Eolent.Approvals.Contracts": "[0.2.0-alpha.16, )",
+          "Eolent.Approvals.Domain": "[0.2.0-alpha.16, )",
+          "Eolent.Identity.Contracts": "[0.2.0-alpha.16, )",
+          "Eolent.Kernel": "[0.2.0-alpha.16, )",
+          "Eolent.Kernel.Validation": "[0.2.0-alpha.16, )"
         }
       },
       "eolent.approvals.contracts": {
@@ -282,20 +282,20 @@
       "eolent.approvals.domain": {
         "type": "Project",
         "dependencies": {
-          "Eolent.Kernel": "[0.2.0-alpha.15, )"
+          "Eolent.Kernel": "[0.2.0-alpha.16, )"
         }
       },
       "Eolent.Identity.Contracts": {
         "type": "CentralTransitive",
-        "requested": "[0.2.0-alpha.15, )",
-        "resolved": "0.2.0-alpha.15",
-        "contentHash": "/LhlVRAsnDI5d/2kGB5A7SYudfym16is/yYfLVw587d9wVv18O2r/ahMtnHdcfAPQrBZc6eCPeBdQZs4d0hGpQ=="
+        "requested": "[0.2.0-alpha.16, )",
+        "resolved": "0.2.0-alpha.16",
+        "contentHash": "Bbqw4szM+Pe+o+cCPRbypmTBOtw5BbZU44dY+Nhv+QSR0EGWM/+4MXlfOY/grmUVa1LADq35i8E7/043+gxiRQ=="
       },
       "Eolent.Kernel": {
         "type": "CentralTransitive",
-        "requested": "[0.2.0-alpha.15, )",
-        "resolved": "0.2.0-alpha.15",
-        "contentHash": "ve3DkYpdlc3ebKztemk9pj7H+sxkuVHrh5HE36j3kkXQdemarOzmUZdgJIJ+Lzyqp7oJpQITT1QdmJW2rcvbPA==",
+        "requested": "[0.2.0-alpha.16, )",
+        "resolved": "0.2.0-alpha.16",
+        "contentHash": "GXwLp/jQRvtbLK6wGzn/dV5BpO91HUVbdi0Gd/s1uSiZkeJYSml58gqbMXJeOPbeGDjo2QveDA1p6wFGl4yOOg==",
         "dependencies": {
           "Cronos": "0.13.0",
           "LateApexEarlySpeed.Json.Schema": "5.0.1",
@@ -313,12 +313,12 @@
       },
       "Eolent.Kernel.Validation": {
         "type": "CentralTransitive",
-        "requested": "[0.2.0-alpha.15, )",
-        "resolved": "0.2.0-alpha.15",
-        "contentHash": "rewQVFPrWdCxT5Tlp883qCAqxhFjNLbhuIPA68aEGes0ctbQb8/bCJ0Ff6rjO/I9JOhcfnVKk/Sfe++tHG96JQ==",
+        "requested": "[0.2.0-alpha.16, )",
+        "resolved": "0.2.0-alpha.16",
+        "contentHash": "q0uZ+Ry9fHRbUuF8yeoVycjNWkWl48KB0ym9g38Mf6kOPCtCDFFVexCoZ2OzACk/WzVyGE2gwkgi2neWx+rmBw==",
         "dependencies": {
           "Cronos": "0.13.0",
-          "Eolent.Kernel": "0.2.0-alpha.15",
+          "Eolent.Kernel": "0.2.0-alpha.16",
           "FluentValidation": "12.2.0",
           "LateApexEarlySpeed.Json.Schema": "5.0.1",
           "MessageFormat": "8.0.0",

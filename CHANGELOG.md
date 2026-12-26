@@ -3,6 +3,14 @@
 Every released version of the `Eolent.Approvals*` packages, newest first. 
 ## Unreleased
 
+## 0.2.0-alpha.16
+
+**Upgrade from `0.2.0-alpha.15`:** this version needs the kernel `0.2.0-alpha.16` (it is built on it, `EolentKernelVersion`). Raise the kernel (`EolentVersion` in an application made with `dotnet new eolent-saas`) and `Eolent.Approvals` to `0.2.0-alpha.16` in `Directory.Packages.props`, then restore. There is no schema change in the module. One version for all of Eolent (hub ADR 0024): released with the kernel and the React implementation at the same version.
+
+### Changed
+
+- No change of the module itself: the version was raised with the others (kernel `0.2.0-alpha.16`, and `@eolent/approvals` for React), and the module is built on the kernel of that version. The golden OpenAPI description is unchanged.
+
 ## 0.2.0-alpha.15
 
 **Upgrade from `0.2.0-alpha.13`:** this version needs the kernel `0.2.0-alpha.15` (it is built on it, `EolentKernelVersion`). Raise the kernel (`EolentVersion` in an application made with `dotnet new eolent-saas`) and `Eolent.Approvals` to `0.2.0-alpha.15` in `Directory.Packages.props`, then restore. There is no schema change in the module. One version for all of Eolent (hub ADR 0024): released with the kernel and the React implementation at the same version.

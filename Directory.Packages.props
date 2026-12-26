@@ -7,7 +7,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <!-- The kernel version every Eolent.* package below is taken from (hub ADR 0013: an add-on depends on released kernel packages). -->
-    <EolentKernelVersion Condition="'$(EolentKernelVersion)' == ''">0.2.0-alpha.15</EolentKernelVersion>
+    <EolentKernelVersion Condition="'$(EolentKernelVersion)' == ''">0.2.0-alpha.16</EolentKernelVersion>
   </PropertyGroup>
 
   <ItemGroup>

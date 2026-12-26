@@ -1,7 +1,7 @@
 {
   "manifestVersion": "0.2",
   "name": "approvals",
-  "version": "0.2.0-alpha.15",
+  "version": "0.2.0-alpha.16",
   "displayName": "Approvals",
   "description": "Approval flows of one or more steps for records of other modules: approvers by role or named user, deadlines in working days, reminders and escalation by e-mail, delegation and basic four-eyes.",
   "dependencies": [
