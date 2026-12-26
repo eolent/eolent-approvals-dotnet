@@ -3,6 +3,14 @@
 Every released version of the `Eolent.Approvals*` packages, newest first. 
 ## Unreleased
 
+## 0.2.0-alpha.17
+
+**Upgrade from `0.2.0-alpha.15`:** this version needs the kernel `0.2.0-alpha.17` (it is built on it, `EolentKernelVersion`). Raise the kernel (`EolentVersion` in an application made with `dotnet new eolent-saas`) and `Eolent.Approvals` to `0.2.0-alpha.17` in `Directory.Packages.props`, then restore. There is no schema change in the module and no change in its behaviour. One version for all of Eolent (hub ADR 0024): released with the kernel and the React implementation at the same version.
+
+### Changed
+
+- Raised to the kernel `0.2.0-alpha.17`. The kernel's people lookup moved from `GET /api/v1/people` to `GET /api/v1/user-lookup` there (it clashed with the `/api/v1/people` of Parties); the module itself does not use either route.
+
 ## 0.2.0-alpha.15
 
 **Upgrade from `0.2.0-alpha.13`:** this version needs the kernel `0.2.0-alpha.15` (it is built on it, `EolentKernelVersion`). Raise the kernel (`EolentVersion` in an application made with `dotnet new eolent-saas`) and `Eolent.Approvals` to `0.2.0-alpha.15` in `Directory.Packages.props`, then restore. There is no schema change in the module. One version for all of Eolent (hub ADR 0024): released with the kernel and the React implementation at the same version.
