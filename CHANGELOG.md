@@ -3,6 +3,14 @@
 Every released version of the `Eolent.Approvals*` packages, newest first. 
 ## Unreleased
 
+## 0.2.0-alpha.20
+
+**Upgrade from `0.2.0-alpha.19`:** this version needs the kernel `0.2.0-alpha.20` (it is built on it, `EolentKernelVersion`). Raise the kernel (`EolentVersion` in an application made with `dotnet new eolent-saas`) and `Eolent.Approvals` to `0.2.0-alpha.20` in `Directory.Packages.props`, then restore. There is no schema change in the module and no change in its behaviour. One version for all of Eolent (hub ADR 0024): released with every kernel release.
+
+### Changed
+
+- Raised to the kernel `0.2.0-alpha.20`; the module itself did not change.
+
 ## 0.2.0-alpha.19
 
 **Upgrade from `0.2.0-alpha.18`:** this version needs the kernel `0.2.0-alpha.19` (it is built on it, `EolentKernelVersion`). Raise the kernel (`EolentVersion` in an application made with `dotnet new eolent-saas`) and `Eolent.Approvals` to `0.2.0-alpha.19` in `Directory.Packages.props`, then restore. There is no schema change in the module and no change in its behaviour. One version for all of Eolent (hub ADR 0024): released with every kernel release.
